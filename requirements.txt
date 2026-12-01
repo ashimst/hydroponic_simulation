@@ -1,0 +1,7 @@
+gymnasium>=1.0
+numpy
+torch
+stable-baselines3>=2.3
+sb3-contrib>=2.3
+matplotlib
+pytest

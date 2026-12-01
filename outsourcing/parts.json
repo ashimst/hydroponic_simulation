@@ -1,0 +1,13 @@
+{
+  "_about": "Work split into numbered parts. Each part = a list of [arm, seed] tasks run in parallel on one Kaggle notebook. Add new batches (e.g. stage4a) without touching the notebook.",
+  "stage3": {
+    "_about": "Mechanism-informed graph (MIG) study: 7 arms x 3 seeds, 2M steps each, with validation curves. Run only after the pilot gate (RESEARCH_DESIGN.md, G1).",
+    "1": [["mig_dag", 0], ["mig_dag", 1], ["mig_dag", 2]],
+    "2": [["mig_cyclic", 0], ["mig_cyclic", 1], ["mig_cyclic", 2]],
+    "3": [["mig_random", 0], ["mig_random", 1], ["mig_random", 2]],
+    "4": [["mig_full", 0], ["mig_full", 1], ["mig_full", 2]],
+    "5": [["mig_none", 0], ["mig_none", 1], ["mig_none", 2]],
+    "6": [["mig_dag_shared", 0], ["mig_dag_shared", 1], ["mig_dag_shared", 2]],
+    "7": [["mlp_residual_curve", 0], ["mlp_residual_curve", 1], ["mlp_residual_curve", 2]]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "arm": "rule_based",
+  "seed": 0,
+  "relay_switches_per_day": 66.18095238095238,
+  "switches_per_day_ph_up": 0.0,
+  "switches_per_day_ph_down": 12.238095238095235,
+  "switches_per_day_ec_up": 0.6095238095238095,
+  "switches_per_day_inlet_fan": 11.232142857142856,
+  "switches_per_day_exhaust_fan": 11.232142857142856,
+  "switches_per_day_light": 27.446428571428573,
+  "switches_per_day_heater": 12.010714285714286,
+  "switches_per_day_water_up": 2.269047619047619,
+  "switches_per_day_cooler": 4.2595238095238095,
+  "check_score": 1.3831394888546908
+}
