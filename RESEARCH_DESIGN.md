@@ -42,9 +42,9 @@ losing crops**. **Structuring that policy around the rig's physical mechanisms
 | | Question | Hypothesis | Evidence | Status |
 |---|---|---|---|---|
 | **RQ1** | What is the trade-off between the four objectives, and where should we operate? | A Pareto-optimal point exists that beats the default rules on all four objectives | Stage 1 front, choice of w\* | ✅ Confirmed: w\* beats the rules on all four; two retrained seeds reproduce it |
-| **RQ2** | Does RL beat *properly tuned* classical control? | Residual RL > tuned rules ≈ tuned PID > pure RL | Stage 2 benchmark + PID baselines | 🟡 Beats rules and pure RL; PID pending |
+| **RQ2** | Does RL beat *properly tuned* classical control? | Residual RL > tuned rules ≈ tuned PID > pure RL | Stage 2 benchmark + PID baselines | 🟡 MLP residual 1.760 > tuned PID 1.714 > every other method; a modest margin, with different trade-offs (RL: +95 g yield; PID: 35 % less energy) |
 | **RQ3** | Does adding a domain graph to the policy help? | A naive causal GNN does not, and the failure modes can be diagnosed | Naive-GNN ablations, saliency, attention, learning curves | ✅ Confirmed as a diagnostic result (§5, Stage 2b) |
-| **RQ4** | Does a mechanism-informed graph fix the diagnosed failures? | MIG ≥ MLP residual on performance; > on sample efficiency and mechanism locality | Stage 3: 7 arms, validation curves, locality, chatter | ⏳ Pilot running |
+| **RQ4** | Does a mechanism-informed graph fix the diagnosed failures? | MIG ≥ MLP residual on performance; > on sample efficiency and mechanism locality | Stage 3: 7 arms, validation curves, locality, chatter | ⏳ Pilot passed (G1); full study next |
 | **RQ5** | Which methods hold up beyond the training distribution (rig scale, physics, sensors, faults, sites), and does adversarial training help? | Residual methods degrade gracefully; MIG transfers better across scales; RARL + wide DR > wide DR > nominal | Stage 4A stress suite, 4B robust training | 📋 Designed |
 
 ### Three co-equal evaluation axes
@@ -217,7 +217,7 @@ Stage 4 is the only evaluation nothing has touched, so its credibility depends o
 
 | Gate | When | Decision |
 |---|---|---|
-| G1 | 300k-step pilot | If MIG learns far below the MLP at 300k steps, fix it before the 11 h study |
+| G1 ✅ | 300k-step pilot | Passed. Validation score at 125k / 250k / 300k: MLP 1.508 / 1.590 / 1.572; MIG-cyclic 1.387 / 1.539 / 1.584; MIG-DAG 1.361 / 1.532 / 1.524 (seed 0). MIG starts slower and catches up by 300k |
 | G2 | After Stage 3 | Choose MIG-DAG or MIG-cyclic **on validation curves only**, freeze, and score the held-out year once |
 | G3 | Before writing Stage 2 and 3 results | Re-select `rules_tuned` on training years (§6 #2); re-score the front on validation (§6 #1); compute IQM and CIs |
 | G4 | Before Stage 4 | Commit the pre-registration; build the scaling, fault and RARL infrastructure |

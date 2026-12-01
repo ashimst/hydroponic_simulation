@@ -25,7 +25,7 @@ def merge(zip_path: Path, force=False):
         names = z.namelist()
         print(f"{zip_path.name}: batch {manifest['batch']} part {manifest['part']} "
               f"(commit {manifest['git_commit'][:8]}, host {manifest['host']})")
-        task_dirs = sorted({"/".join(n.split("/")[:4]) for n in names
+        task_dirs = sorted({n.rsplit("/", 1)[0] for n in names
                             if n.startswith("results/") and n.endswith("/eval.json")})
         for d in task_dirs:
             dest = REPO / d

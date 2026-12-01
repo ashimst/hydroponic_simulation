@@ -32,3 +32,7 @@ results/**/ckpt/
 results/**/*.zip
 results/**/*.pt
 results/**/*.npz
+
+# Result zips returned from Kaggle helpers (merged into results/)
+outsourcing/incoming/*.zip
+outsourcing/incoming/merged/
