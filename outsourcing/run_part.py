@@ -69,7 +69,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--batch", required=True)
     ap.add_argument("--part", type=int, required=True)
-    ap.add_argument("--parallel", type=int, default=3, help="tasks at once (Kaggle GPU boxes have 4 vCPUs)")
+    ap.add_argument("--parallel", type=int, default=1, help="tasks at once (1 = the task gets every core)")
     ap.add_argument("--hours", type=float, default=11.0, help="stop unfinished tasks after this long")
     ap.add_argument("--out", default=str(REPO), help="folder for the zip (Kaggle: /kaggle/working)")
     ap.add_argument("--smoke", action="store_true", help="tiny budget, to check the setup")
@@ -89,7 +89,10 @@ def main(argv=None):
     manifest = {"batch": a.batch, "part": a.part, "smoke": a.smoke, "git_commit": git_commit(),
                 "host": platform.node(), "started_utc": datetime.now(timezone.utc).isoformat(),
                 "tasks": [{"arm": arm, "seed": s, "status": "queued"} for arm, s in tasks]}
-    env = dict(os.environ, HYDRO_THREADS=os.environ.get("HYDRO_THREADS", "1"), PYTHONUNBUFFERED="1")
+    one = a.parallel == 1 or len(tasks) == 1
+    env = dict(os.environ, PYTHONUNBUFFERED="1",
+               HYDRO_THREADS=os.environ.get("HYDRO_THREADS", "2" if one else "1"),
+               HYDRO_SUBPROC=os.environ.get("HYDRO_SUBPROC", "1" if one else "0"))   # parallel envs if alone
     queue, running, t0 = list(range(len(tasks))), {}, time.time()
     print(f"part {a.part} of {a.batch}: {len(tasks)} task(s), {a.parallel} at a time, budget {a.hours} h")
 

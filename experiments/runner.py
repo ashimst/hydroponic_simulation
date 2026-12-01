@@ -19,7 +19,7 @@ import numpy as np
 from controllers import RuleSetpoints
 
 from . import pareto, registry, rules_grid
-from .agents import PolicyActor, build_model, make_training_env, pretrain_bc
+from .agents import PolicyActor, build_model, make_training_env, pretrain_bc, to_cpu_for_rollouts
 from .evaluate import evaluate_point
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -93,6 +93,7 @@ def run_task(name: str, seed: int, smoke: bool = False, root: Path | None = None
         env.close()
         record["train_seconds"] = time.time() - t0
         record["train_fps"] = steps / record["train_seconds"]
+        to_cpu_for_rollouts(arm, model)
         record["points"] = [evaluate_point(arm, weights, smoke=smoke, actor=PolicyActor(arm, model))]
         if arm.curve:
             record["curve"] = validation_curve(arm, weights, out, marks, steps, model, smoke)
@@ -133,7 +134,8 @@ def validation_curve(arm, weights, out, marks, steps, final_model, smoke):
     from .agents import load_model
     curve = []
     for m in marks + [steps]:
-        model = final_model if m == steps else load_model(arm, out / "ckpt" / f"step_{m}.zip")
+        model = final_model if m == steps else load_model(arm, out / "ckpt" / f"step_{m}.zip",
+                                                          device="cpu" if arm.policy == "mig" else None)
         p = evaluate_point(arm, weights, smoke=smoke, actor=PolicyActor(arm, model), validation=True)
         curve.append({"steps": m, "score": p["score"], "objectives": p["objectives"], "feasible": p["feasible"]})
         print(f"  curve {arm.name}: {m:>9d} steps  score {p['score']:.3f}  Q {p['objectives']['quality']:.3f}")

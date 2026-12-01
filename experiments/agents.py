@@ -1,12 +1,14 @@
 """Build, warm-start and query the learning agents."""
 from __future__ import annotations
 
+import os
+
 import numpy as np
 import torch
 from sb3_contrib import RecurrentPPO
 from stable_baselines3 import PPO, SAC
 from stable_baselines3.common.env_util import make_vec_env
-from stable_baselines3.common.vec_env import VecNormalize
+from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecNormalize
 
 from controllers import RuleBased
 
@@ -24,8 +26,11 @@ def _sizes(arm, smoke):
 
 def make_training_env(arm, seed, smoke, monitor_dir, weights=None):
     n_envs, _, _ = _sizes(arm, smoke)
+    # HYDRO_SUBPROC=1 steps the envs in separate processes: same envs and seeds, only faster when the
+    # run has spare cores (one task per machine). Results are statistically equivalent.
+    cls = SubprocVecEnv if os.environ.get("HYDRO_SUBPROC") == "1" and not smoke else DummyVecEnv
     vec = make_vec_env(lambda: make_env(arm, seed, smoke, weights=weights, train=True), n_envs=n_envs,
-                       seed=seed, monitor_dir=str(monitor_dir))
+                       seed=seed, monitor_dir=str(monitor_dir), vec_env_cls=cls)
     # Observations are already in [-1, 1]; only scale rewards for value learning
     return VecNormalize(vec, norm_obs=False, norm_reward=True, gamma=GAMMA)
 
@@ -33,6 +38,24 @@ def make_training_env(arm, seed, smoke, monitor_dir, weights=None):
 def _device(arm):
     """Small MLP/LSTM nets are faster on CPU (SB3 issue #1245); graph encoders use a GPU if present."""
     return "auto" if arm.policy in ("graph", "graph_flat", "mig") else "cpu"
+
+
+class HybridPPO(PPO):
+    """PPO that collects rollouts on the CPU and runs the minibatch updates on the GPU.
+
+    Small-batch inference (8 envs) is kernel-launch bound on a GPU, large-batch updates are
+    compute bound on a CPU; the algorithm and its numbers are unchanged, only where they run.
+    """
+
+    def collect_rollouts(self, env, callback, rollout_buffer, n_rollout_steps):
+        gpu = self.device
+        self.policy.to("cpu")
+        self.device = rollout_buffer.device = torch.device("cpu")
+        try:
+            return super().collect_rollouts(env, callback, rollout_buffer, n_rollout_steps)
+        finally:
+            self.policy.to(gpu)
+            self.device = rollout_buffer.device = gpu
 
 
 def build_model(arm, env, seed, smoke, tb_log=None):
@@ -61,7 +84,9 @@ def build_model(arm, env, seed, smoke, tb_log=None):
     if arm.agent == "ppo":
         if policy == "MlpPolicy":
             policy_kwargs.setdefault("net_arch", dict(pi=[128, 128], vf=[128, 128]))
-        model = PPO(policy, env, n_steps=n_steps, batch_size=batch, n_epochs=10, learning_rate=3e-4,
+        algo = HybridPPO if (arm.policy == "mig" and torch.cuda.is_available()
+                             and os.environ.get("HYDRO_HYBRID", "1") == "1") else PPO
+        model = algo(policy, env, n_steps=n_steps, batch_size=batch, n_epochs=10, learning_rate=3e-4,
                     gae_lambda=0.95, ent_coef=0.01, clip_range=0.2, policy_kwargs=policy_kwargs,
                     **common, **arm.algo_kwargs)
     elif arm.agent == "rppo":
@@ -142,5 +167,13 @@ class PolicyActor:
         return a
 
 
-def load_model(arm, path):
-    return {"ppo": PPO, "rppo": RecurrentPPO, "sac": SAC}[arm.agent].load(path, device=_device(arm))
+def load_model(arm, path, device=None):
+    return {"ppo": PPO, "rppo": RecurrentPPO, "sac": SAC}[arm.agent].load(path, device=device or _device(arm))
+
+
+def to_cpu_for_rollouts(arm, model):
+    """Evaluation is batch-1 inference: for graph policies the CPU is faster than a GPU."""
+    if arm.policy == "mig":
+        model.policy.to("cpu")
+        model.device = torch.device("cpu")
+    return model

@@ -149,12 +149,15 @@ class MIGExtractor(BaseFeaturesExtractor):
             sweeps = [(lv, slice(0, half)) for lv in levels] + [(lv, slice(half, None)) for lv in levels[::-1]]
         else:
             sweeps = [(list(range(N_NODES)), slice(None))] * (rounds if E else 0)
+        # Each sweep updates only its own nodes (a DAG level, or every node for synchronous rounds):
+        # messages are computed for those rows only, then written back (same result as masking).
         self.sweeps = []
         for k, (nodes, rel_slice) in enumerate(sweeps):
-            m = torch.zeros(N_NODES, 1)
-            m[nodes] = 1.0
-            self.register_buffer(f"sweep_mask_{k}", m)
-            self.sweeps.append((f"sweep_mask_{k}", rel_slice))
+            idx = torch.tensor(sorted(nodes), dtype=torch.long)
+            sub = rel[rel_slice][:, idx, :]                                   # [R, n, N]
+            self.register_buffer(f"sweep_idx_{k}", idx)
+            self.register_buffer(f"sweep_rel_{k}", sub.permute(1, 0, 2).reshape(len(idx), -1).contiguous())
+            self.sweeps.append((k, rel_slice, len(idx) == N_NODES))
 
     def encode(self, obs):
         padded = torch.cat([obs, torch.zeros_like(obs[:, :1])], dim=1)
@@ -163,13 +166,18 @@ class MIGExtractor(BaseFeaturesExtractor):
         return self.enc_out(h) + self.node_embedding
 
     def propagate(self, h):
-        B = h.shape[0]
-        for mask_name, rs in self.sweeps:
-            mask = getattr(self, mask_name)
-            rel, W = self.rel[rs], self.msg[rs]
-            m = torch.einsum("rij,bjd,rde->bie", rel, h, W)                # sum over relations of mean msgs
-            upd = self.gru(self.norm(m).reshape(-1, self.d), h.reshape(-1, self.d)).view(B, N_NODES, self.d)
-            h = mask * upd + (1 - mask) * h
+        B, d = h.shape[0], self.d
+        for k, rs, full in self.sweeps:
+            idx, rel = getattr(self, f"sweep_idx_{k}"), getattr(self, f"sweep_rel_{k}")   # [n], [n, R*N]
+            W = self.msg[rs]                                                  # [R, d, d]
+            R = W.shape[0]
+            # sum_r rel_r @ (h @ W_r), as two plain matmuls
+            hw = (h @ W.permute(1, 0, 2).reshape(d, R * d)).view(B, N_NODES, R, d)
+            m = rel @ hw.permute(0, 2, 1, 3).reshape(B, R * N_NODES, d)       # [B, n, d]
+            n = idx.shape[0]
+            h_old = h if full else h[:, idx]
+            upd = self.gru(self.norm(m).reshape(-1, d), h_old.reshape(-1, d)).view(B, n, d)
+            h = upd if full else h.index_copy(1, idx, upd)
         return h
 
     def forward(self, obs):

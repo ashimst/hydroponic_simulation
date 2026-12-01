@@ -46,17 +46,29 @@ You can spread the experiments over several Kaggle accounts, or several people. 
 
 Run these only after the 300k-step pilot passes. This is gate G1 in `RESEARCH_DESIGN.md`.
 
-| Part | Tasks (3 run side by side) | Approx. time on Kaggle |
-|---|---|---|
-| 1 | `mig_dag`, seeds 0, 1, 2 | 4–6 h |
-| 2 | `mig_cyclic`, seeds 0, 1, 2 | 3–5 h |
-| 3 | `mig_random`, seeds 0, 1, 2 | 3–5 h |
-| 4 | `mig_full`, seeds 0, 1, 2 | 3–5 h |
-| 5 | `mig_none`, seeds 0, 1, 2 | 2–4 h |
-| 6 | `mig_dag_shared`, seeds 0, 1, 2 | 4–6 h |
-| 7 | `mlp_residual_curve`, seeds 0, 1, 2 | 1.5–3 h |
+Each part is **one seed of one arm**. It gets the whole Kaggle machine: 4 CPU cores for 8 parallel greenhouse simulators, plus the GPU for the network updates.
 
-These times are estimates; the first finished part will calibrate them.
+| Parts | Arm (seeds 0, 1, 2) | Role | Approx. time per part on Kaggle |
+|---|---|---|---|
+| 1, 2, 3 | `mig_dag` | **Core**: proposed, acyclic causal graph | 2–3 h |
+| 4, 5, 6 | `mig_cyclic` | **Core**: proposed, causal graph with feedback loops | 1.5–2.5 h |
+| 7, 8, 9 | `mlp_residual_curve` | **Core**: reference (the benchmark winner) | ~1 h |
+| 10, 11, 12 | `mig_random` | Control: random edges | 1.5–2.5 h |
+| 13, 14, 15 | `mig_full` | Control: complete graph (no prior) | 1.5–2.5 h |
+| 16, 17, 18 | `mig_none` | Control: no message passing | 1–2 h |
+| 19, 20, 21 | `mig_dag_shared` | Ablation: shared critic | 2–3 h |
+
+**Hand out parts 1–9 first.** They alone answer the main question (does MIG match the MLP and learn faster?). Parts 10–21 explain why.
+
+**Where the times come from.** They are measured on the project laptop: the whole run, including evaluation, takes about 1.6 h for DAG, 1.2 h for cyclic and 0.6 h for the MLP. Kaggle's CPUs are slower, so the table adds margin. The first returned zip records the real duration in its manifest.
+
+**Faster settings used per part:**
+- **Hybrid devices:** experience is collected on the CPU, network updates run on the GPU.
+- **Parallel greenhouses:** the 8 greenhouse simulators run in separate processes.
+- **Leaner graph computation:** each DAG sweep updates only its own level's nodes.
+- **CPU evaluation.**
+
+None of these changes the algorithm or the results.
 
 To add a batch later (e.g. the Stage 4 stress tests), add it to `parts.json`. The notebook doesn't change.
 
