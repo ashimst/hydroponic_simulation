@@ -1,144 +1,204 @@
-"""Every arm of the study, defined once.
+"""Every arm of the study, defined once (RESEARCH_DESIGN.md §5.4).
 
-Stage "reward"     (run once) chooses the reward. One fixed-weight residual PPO
-                   run per preference (``front_00`` .. ``front_14``) traces the
-                   Pareto front of (yield, quality, electricity, consumables); a
-                   grid of rule-controller setpoints gives the tuned-rules front. ``select-reward`` then picks the
-                   quality-first Pareto-optimal operating point and writes its
-                   weights w* to results/reward/selected.json.
-Stage "benchmark"  every baseline and ablation, all trained and scored with w*.
+Stages
+  s0   pilot for gate G1 (stability): MLP residual, GAT-mechanism, GAT-complete, pure PPO; one seed.
+  s1   classical baselines (no learning): default / privileged / tuned rules, PID (SIMC, tuned),
+       3-min references.
+  s2   equal tuning grid (gamma x learning rate, 2 seeds, 1M steps) for four representative
+       learners: mlp_residual, gat_complete, mmlp_complete, ppo_mlp. Every gat_* arm inherits
+       gat_complete's configuration and every mmlp_* arm mmlp_complete's (favours the null).
+  s3   main study in tiers:
+         A (primary, n_A seeds from the G2 power analysis, cap 10): mlp_residual, gat_mechanism,
+           gat_complete, gat_rewired_mechanism
+         B (secondary, 5 seeds): gat_causal_sim, gat_causal_data, gat_rewired_causal_sim,
+           gat_rewired_causal_data, mmlp_mechanism, mmlp_causal_sim, mmlp_causal_data, mmlp_complete,
+           mlp_residual_matched, ppo_mlp
+         C (ablations / robustness, 3 seeds): gat_self, gat_mechanism_noprop, mlp_residual_w_alt1/2
+  s5   robust training (tier R, 5 seeds): {DR-wide, RARL+DR} x {mlp_residual, gat_mechanism}.
+  (s4 stress tests and the s0/s1 tuning steps are task verbs, not arms.)
 
-Groups inside the benchmark: A baselines, B standard deep RL, C causal graph,
-D structured / safe RL.
+Graph policies: ``policy="gat"`` (HM-GATv2) or ``"mmlp"`` (masked MLP), with
+``graph={"source": mechanism|causal_sim|causal_data|complete|self, "rewire": bool}``. A rewired graph
+is redrawn from each training seed.
+
+Learners train for ``MAIN_STEPS`` with checkpoints every ``CHECKPOINT_EVERY``; each
+checkpoint is scored on the validation year, and the best one is the model (the final
+one is reported too). Hyperparameters come from ``frozen/hyper.json`` (Stage 2) once it
+exists, and n_A from ``frozen/power.json``.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+import json
+from dataclasses import dataclass, field, replace
+from pathlib import Path
 
-from .preference import EVAL_PREFERENCES
+STAGES = ("s0", "s1", "s2", "s3", "s5")
+PLACEHOLDER_W = (0.25, 0.35, 0.2, 0.2)    # pilot / G0 runs before w* exists
+MAIN_STEPS = 2_000_000
+TUNE_STEPS = 1_000_000
+CHECKPOINT_EVERY = 250_000
+FROZEN = Path(__file__).resolve().parents[1] / "frozen"
+SEEDS_CAP = 10
 
-STAGES = ("reward", "benchmark", "graph")
-GROUPS = {"R": "reward selection", "A": "baselines", "B": "standard deep RL",
-          "C": "causal graph", "D": "structured / safe RL", "G": "mechanism-informed graph study"}
-CHECKPOINTS = (125_000, 250_000, 500_000, 1_000_000, 1_500_000)   # + the final model: validation curve
-BENCH_STEPS = 2_000_000
-FRONT_STEPS = 2_000_000
-BALANCED = (0.25, 0.25, 0.25, 0.25)
 
-# Weight sources: "selected" = w* from select-reward, or an explicit 4-tuple.
-SELECTED = "selected"
+def _n_a() -> int:
+    """Tier-A seeds from the G2 power analysis (frozen/power.json); 10 before it exists."""
+    path = FROZEN / "power.json"
+    return int(json.loads(path.read_text(encoding="utf-8"))["n_A"]) if path.exists() else SEEDS_CAP
+
+
+SEEDS_A = tuple(range(_n_a()))        # fresh seeds; Stage 2 tuning uses 100, 101
+SEEDS_MAIN = tuple(range(5))
+SEEDS_ABL = tuple(range(3))
+TUNE_SEEDS = (100, 101)
+GAMMAS = (0.995, 0.999)
+LRS = (1e-4, 3e-4)
+SELECTED = "wstar"
+MATCHED_ARCH = (266, 266)             # MLP actor with HM-GATv2's actor parameter count (~91k)
 
 
 @dataclass
 class Arm:
     name: str
     stage: str
-    group: str
     description: str
-    agent: str = "ppo"                 # ppo | rppo | sac | baseline
-    policy: str = "mlp"                # mlp | graph | graph_flat
+    agent: str = "ppo"                 # ppo | baseline
+    policy: str = "mlp"                # mlp | gat (HM-GATv2) | mmlp (masked MLP)
+    learner: str = ""                  # hyperparameter family (frozen/hyper.json key)
     graph: dict = field(default_factory=dict)
-    wrappers: list = field(default_factory=lambda: ["shield"])   # applied in order
-    weights: object = SELECTED
+    wrappers: list = field(default_factory=lambda: ["shield"])
+    weights: object = SELECTED         # "wstar" or an explicit 4-tuple / preference index
     algo_kwargs: dict = field(default_factory=dict)
-    bc_pretrain: bool = False
-    controller: str | None = None      # baseline: do_nothing | rule_based | privileged | rules_tuned | rules_grid
-    timesteps: int = BENCH_STEPS
-    seeds: tuple = (0, 1, 2)
-    curve: bool = False                # save checkpoints and score them on validation scenarios
+    net_arch: tuple = (128, 128)
+    controller: str | None = None      # baseline: do_nothing | rules_default | privileged | rules_tuned | pid_simc | pid_tuned
+    dt_minutes: float | None = None    # 3-min classical references
+    timesteps: int = MAIN_STEPS
+    seeds: tuple = SEEDS_MAIN
+    dr_scale: float | None = None      # training DR scale (None = the env default)
+    rarl: bool = False
+    tier: str = ""                     # A | B | C | R (Stage 3/5)
 
     @property
     def learns(self) -> bool:
         return self.agent != "baseline"
 
     @property
-    def needs_selected(self) -> bool:
-        return self.weights == SELECTED or self.controller == "rules_tuned"
+    def residual(self) -> bool:
+        return "residual" in self.wrappers
+
+    @property
+    def structured(self) -> bool:
+        return self.policy in ("gat", "mmlp")
 
 
 _RES = ["shield", "residual"]
-_G = {"graph": "causal"}
 
-FRONT_PREFIX = "front_"
-FRONT_ARMS = [
-    Arm(f"{FRONT_PREFIX}{k:02d}", "reward", "R",
-        "Front point: residual PPO (MLP) at w = (" + ", ".join(f"{x:.2f}" for x in w) + ")",
-        wrappers=_RES, weights=tuple(float(x) for x in w), timesteps=FRONT_STEPS, seeds=(0,))
-    for k, w in enumerate(EVAL_PREFERENCES)
-]
+
+def _gat(source, rewire=False, graph=None, **kw):
+    g = {"source": source, "rewire": rewire, **(graph or {})}
+    return dict(policy="gat", learner="gat", graph=g, wrappers=_RES, **kw)
+
+
+def _mmlp(source, **kw):
+    return dict(policy="mmlp", learner="mmlp", graph={"source": source, "rewire": False}, wrappers=_RES, **kw)
+
 
 ARMS: list[Arm] = [
-    # ---- stage 1: reward selection ------------------------------------------------
-    *FRONT_ARMS,
-    Arm("rules_grid", "reward", "R", "72 rule-controller setpoint combinations: the tuned-rules front.",
-        agent="baseline", controller="rules_grid", wrappers=[], weights=BALANCED, timesteps=0, seeds=(0,)),
-    Arm("validate_wstar", "reward", "R", "Residual PPO on fixed w*, new seeds: the selected point should "
-        "reproduce.", wrappers=_RES, seeds=(1, 2)),
+    # ---- s0: pilot for gate G1 (one seed each, full 2M-step protocol, placeholder preference, default
+    #      rules as the residual base, validation year only; the test years stay untouched)
+    Arm("pilot_mlp_residual", "s0", "Pilot: MLP residual over the default rules.", learner="mlp_residual",
+        wrappers=_RES, weights=PLACEHOLDER_W, seeds=(0,)),
+    Arm("pilot_gat_mechanism", "s0", "Pilot: HM-GATv2 residual, mechanism-informed graph.", weights=PLACEHOLDER_W,
+        seeds=(0,), **_gat("mechanism")),
+    Arm("pilot_gat_complete", "s0", "Pilot: HM-GATv2 residual, complete graph.", weights=PLACEHOLDER_W,
+        seeds=(0,), **_gat("complete")),
+    Arm("pilot_ppo_mlp", "s0", "Pilot: pure PPO (MLP).", learner="ppo_mlp", weights=PLACEHOLDER_W, seeds=(0,)),
 
-    # ---- stage 2 / A: baselines ---------------------------------------------------
-    Arm("do_nothing", "benchmark", "A", "All actuators off.", agent="baseline", controller="do_nothing",
-        wrappers=[], timesteps=0, seeds=(0,)),
-    Arm("rule_based", "benchmark", "A", "Default hysteresis rules on noisy sensors.", agent="baseline",
-        controller="rule_based", wrappers=[], timesteps=0, seeds=(0,)),
-    Arm("privileged_rules", "benchmark", "A", "Default rules on the true state (sensor-noise ceiling).",
-        agent="baseline", controller="privileged", wrappers=[], timesteps=0, seeds=(0,)),
-    Arm("rules_tuned", "benchmark", "A", "Best rules-grid setpoints under w* (the bar RL must clear).",
-        agent="baseline", controller="rules_tuned", wrappers=[], timesteps=0, seeds=(0,)),
-    Arm("pid_simc", "benchmark", "A", "PID loops tuned from step tests with SIMC rules (classical tuning).",
-        agent="baseline", controller="pid_simc", wrappers=[], timesteps=0, seeds=(0,)),
-    Arm("pid_tuned", "benchmark", "A", "PID after CMA-ES refinement of setpoints and gains on training years.",
-        agent="baseline", controller="pid_tuned", wrappers=[], timesteps=0, seeds=(0,)),
+    # ---- s1: classical baselines (evaluated on val / test / hot) ----------------------------
+    Arm("do_nothing", "s1", "All actuators off.", agent="baseline", controller="do_nothing", seeds=(0,)),
+    Arm("rules_default", "s1", "Default rule firmware (lamp-compensated) on noisy sensors.", agent="baseline",
+        controller="rules_default", seeds=(0,)),
+    Arm("rules_privileged", "s1", "Default rules on the true state (sensor-noise ceiling).", agent="baseline",
+        controller="privileged", seeds=(0,)),
+    Arm("rules_tuned", "s1", "Rule setpoints tuned by CMA-ES under w* (the residual's base).", agent="baseline",
+        controller="rules_tuned", seeds=(0,)),
+    Arm("pid_simc", "s1", "PID loops tuned from step tests with SIMC rules.", agent="baseline",
+        controller="pid_simc", seeds=(0,)),
+    Arm("pid_tuned", "s1", "PID after CMA-ES refinement under w* (the selected front point).", agent="baseline",
+        controller="pid_tuned", seeds=(0,)),
+    Arm("pid_alt1", "s1", "PID tuned at alternative preference 1 (C1 robustness).", agent="baseline",
+        controller="pid_alt1", weights="alt1", seeds=(0,)),
+    Arm("pid_alt2", "s1", "PID tuned at alternative preference 2 (C1 robustness).", agent="baseline",
+        controller="pid_alt2", weights="alt2", seeds=(0,)),
+    Arm("rules_tuned_3min", "s1", "Tuned rules at a 3-min control period (reference).", agent="baseline",
+        controller="rules_tuned", dt_minutes=3.0, seeds=(0,)),
+    Arm("pid_tuned_3min", "s1", "Tuned PID at a 3-min control period (reference).", agent="baseline",
+        controller="pid_tuned", dt_minutes=3.0, seeds=(0,)),
 
-    # ---- B: standard deep RL --------------------------------------------------------
-    Arm("ppo_mlp", "benchmark", "B", "PPO, MLP, per-actuator Bernoulli actions, behind the shield."),
-    Arm("rppo_lstm", "benchmark", "B", "Recurrent PPO (LSTM) for partial observability.", agent="rppo"),
-    Arm("sac_threshold", "benchmark", "B", "SAC on a continuous relaxation thresholded at 0.5.", agent="sac"),
+    # ---- s3 tier A: the primary family (H1-H4) ----------------------------------------------------
+    Arm("mlp_residual", "s3", "PPO residual over the tuned rules (MLP 128x128); sees the rules' proposal.",
+        learner="mlp_residual", wrappers=_RES, seeds=SEEDS_A, tier="A"),
+    Arm("gat_mechanism", "s3", "HM-GATv2 residual, mechanism-informed graph (the proposal).", seeds=SEEDS_A, tier="A",
+        **_gat("mechanism")),
+    Arm("gat_complete", "s3", "HM-GATv2 residual, complete graph = full attention (structure control).", seeds=SEEDS_A,
+        tier="A", **_gat("complete")),
+    Arm("gat_rewired_mechanism", "s3", "HM-GATv2 residual, degree-preserving rewiring of the mechanism-informed graph (redrawn per seed).",
+        seeds=SEEDS_A, tier="A", **_gat("mechanism", rewire=True)),
+    # ---- s3 tier B: secondary, estimation only ----------------------------------------------------------
+    Arm("gat_causal_sim", "s3", "HM-GATv2 residual, simulator causal graph.", seeds=SEEDS_MAIN, tier="B", **_gat("causal_sim")),
+    Arm("gat_causal_data", "s3", "HM-GATv2 residual, data-derived causal graph (PCMCI+ on rig logs).", seeds=SEEDS_MAIN, tier="B", **_gat("causal_data")),
+    Arm("gat_rewired_causal_sim", "s3", "HM-GATv2 residual, rewired simulator causal graph.", seeds=SEEDS_MAIN, tier="B",
+        **_gat("causal_sim", rewire=True)),
+    Arm("gat_rewired_causal_data", "s3", "HM-GATv2 residual, rewired data-derived causal graph.", seeds=SEEDS_MAIN, tier="B",
+        **_gat("causal_data", rewire=True)),
+    Arm("mmlp_mechanism", "s3", "Masked-MLP residual, mechanism-informed graph reach.", seeds=SEEDS_MAIN, tier="B",
+        **_mmlp("mechanism")),
+    Arm("mmlp_causal_sim", "s3", "Masked-MLP residual, simulator causal graph reach.", seeds=SEEDS_MAIN, tier="B", **_mmlp("causal_sim")),
+    Arm("mmlp_causal_data", "s3", "Masked-MLP residual, data-derived causal graph reach.", seeds=SEEDS_MAIN, tier="B",
+        **_mmlp("causal_data")),
+    Arm("mmlp_complete", "s3", "Masked-MLP residual, complete reach (unstructured, width-matched).",
+        seeds=SEEDS_MAIN, tier="B", **_mmlp("complete")),
+    Arm("mlp_residual_matched", "s3", "MLP residual with HM-GATv2's actor parameter count (capacity control).",
+        learner="mlp_residual", wrappers=_RES, net_arch=MATCHED_ARCH, seeds=SEEDS_MAIN, tier="B"),
+    Arm("ppo_mlp", "s3", "Pure PPO (MLP), per-actuator Bernoulli actions.", learner="ppo_mlp", seeds=SEEDS_MAIN,
+        tier="B"),
+    # ---- s3 tier C: ablations and robustness to w --------------------------------------------------------
+    Arm("gat_self", "s3", "Ablation: HM-GATv2 without edges (own node + mean-pooled context).", seeds=SEEDS_ABL,
+        tier="C", **_gat("self")),
+    Arm("gat_mechanism_noprop", "s3", "Ablation: GAT-mechanism without the rules' proposal on the actuator nodes.",
+        seeds=SEEDS_ABL, tier="C", **_gat("mechanism", graph={"proposal": False})),
+    Arm("mlp_residual_w_alt1", "s3", "MLP residual at alternative preference 1 (C1 robustness).",
+        learner="mlp_residual", wrappers=_RES, weights="alt1", seeds=SEEDS_ABL, tier="C"),
+    Arm("mlp_residual_w_alt2", "s3", "MLP residual at alternative preference 2 (C1 robustness).",
+        learner="mlp_residual", wrappers=_RES, weights="alt2", seeds=SEEDS_ABL, tier="C"),
 
-    # ---- C: causal graph -------------------------------------------------------------
-    Arm("graph", "benchmark", "C", "Relational causal-graph policy: actuator-node readout, typed "
-        "bidirectional relations, trend features.", policy="graph", graph=_G, wrappers=["shield", "trend"]),
-    Arm("graph_flat", "benchmark", "C", "Ablation: flattened MLP head instead of actuator-node readout.",
-        policy="graph_flat", graph=_G, wrappers=["shield", "trend"]),
-    Arm("graph_notrend", "benchmark", "C", "Ablation: no trend features.", policy="graph", graph=_G),
-    Arm("graph_oneway", "benchmark", "C", "Ablation: cause->effect relation only.", policy="graph",
-        graph={"graph": "causal", "bidirectional": False}, wrappers=["shield", "trend"]),
-    Arm("graph_random", "benchmark", "C", "Ablation: random graph with the causal edge count.", policy="graph",
-        graph={"graph": "random"}, wrappers=["shield", "trend"]),
-
-    # ---- D: structured / safe RL ---------------------------------------------------------
-    Arm("mlp_residual", "benchmark", "D", "PPO picks follow / force-off / force-on over the rules.",
-        wrappers=_RES),
-    Arm("bc_ppo", "benchmark", "D", "PPO warm-started by behaviour cloning of the rules.", bc_pretrain=True),
-    Arm("graph_residual", "benchmark", "D", "Causal-graph policy + residual over the rules.",
-        policy="graph", graph=_G, wrappers=["shield", "residual", "trend"]),
-
-    # ---- stage 3: mechanism-informed graph (MIG) study --------------------------------------
-    # All residual over the rules, trained with w*, scored on the held-out year *and* along a
-    # validation curve (training-year scenarios) for sample efficiency.
-    Arm("mig_dag", "graph", "G", "MIG: acyclic causal graph, forward then backward sweep.",
-        policy="mig", graph={"topology": "dag"}, wrappers=_RES, curve=True),
-    Arm("mig_cyclic", "graph", "G", "MIG: causal graph with crop-feedback loops, 3 rounds.",
-        policy="mig", graph={"topology": "cyclic"}, wrappers=_RES, curve=True),
-    Arm("mig_random", "graph", "G", "MIG control: random graph, same edge count, 3 rounds.",
-        policy="mig", graph={"topology": "random"}, wrappers=_RES, curve=True),
-    Arm("mig_full", "graph", "G", "MIG control: complete graph (no structural prior), 3 rounds.",
-        policy="mig", graph={"topology": "full", "typed": False}, wrappers=_RES, curve=True),
-    Arm("mig_none", "graph", "G", "MIG control: per-node encoders, no message passing.",
-        policy="mig", graph={"topology": "none"}, wrappers=_RES, curve=True),
-    Arm("mig_dag_shared", "graph", "G", "MIG ablation: DAG with the critic sharing the graph encoder.",
-        policy="mig", graph={"topology": "dag", "critic": "shared"}, wrappers=_RES, curve=True),
-    Arm("mlp_residual_curve", "graph", "G", "Reference: MLP residual (benchmark winner) with a validation curve.",
-        wrappers=_RES, curve=True),
+    # ---- s5 tier R: robust training ---------------------------------------------------------------------
+    Arm("mlp_residual_drwide", "s5", "MLP residual trained with wide DR (full ranges + scale/availability).",
+        learner="mlp_residual", wrappers=_RES, dr_scale=1.0, seeds=SEEDS_MAIN, tier="R"),
+    Arm("gat_mechanism_drwide", "s5", "GAT-mechanism trained with wide DR.", dr_scale=1.0, seeds=SEEDS_MAIN, tier="R",
+        **_gat("mechanism")),
+    Arm("mlp_residual_rarl", "s5", "MLP residual, RARL adversary on the disturbance channel + wide DR.",
+        learner="mlp_residual", wrappers=_RES, dr_scale=1.0, rarl=True, seeds=SEEDS_MAIN, tier="R"),
+    Arm("gat_mechanism_rarl", "s5", "GAT-mechanism, RARL adversary + wide DR.", dr_scale=1.0, rarl=True,
+        seeds=SEEDS_MAIN, tier="R", **_gat("mechanism")),
 ]
+
+# ---- s2: equal tuning grid (gamma x lr x 2 seeds, 1M steps) for four representative learners ----------
+LEARNER_TEMPLATES = {
+    "mlp_residual": Arm("mlp_residual", "s2", "", learner="mlp_residual", wrappers=_RES),
+    "gat": Arm("gat_complete", "s2", "", **_gat("complete")),
+    "mmlp": Arm("mmlp_complete", "s2", "", **_mmlp("complete")),
+    "ppo_mlp": Arm("ppo_mlp", "s2", "", learner="ppo_mlp"),
+}
+for _key, _t in LEARNER_TEMPLATES.items():
+    for _g in GAMMAS:
+        for _lr in LRS:
+            ARMS.append(replace(_t, name=f"tune_{_key}_g{_g}_lr{_lr:g}", stage="s2",
+                                description=f"Stage-2 tuning: {_t.name}, gamma {_g}, lr {_lr:g}",
+                                algo_kwargs={"gamma": _g, "learning_rate": _lr}, timesteps=TUNE_STEPS,
+                                seeds=TUNE_SEEDS))
+
 REGISTRY = {a.name: a for a in ARMS}
-
-
-def expand(names) -> list[str]:
-    """``front`` stands for every front_NN arm."""
-    out = []
-    for n in names:
-        out += [a.name for a in FRONT_ARMS] if n == "front" else [n]
-    return out
 
 
 def get(name: str) -> Arm:
@@ -147,12 +207,17 @@ def get(name: str) -> Arm:
     return REGISTRY[name]
 
 
-def select(names=None, stage=None, groups=None) -> list[Arm]:
+def select(names=None, stage=None, tier=None) -> list[Arm]:
     if names:
-        return [get(n) for n in expand(names)]
-    arms = ARMS
-    if stage:
-        arms = [a for a in arms if a.stage == stage]
-    if groups:
-        arms = [a for a in arms if a.group in groups]
-    return arms
+        return [get(n) for n in names]
+    return [a for a in ARMS if (stage is None or a.stage == stage) and (tier is None or a.tier == tier)]
+
+
+def hyper(arm) -> dict:
+    """Frozen Stage-2 hyperparameters of the arm's learner family (empty before Stage 2)."""
+    if arm.stage == "s2":
+        return {}
+    path = FROZEN / "hyper.json"
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8")).get(arm.learner, {})

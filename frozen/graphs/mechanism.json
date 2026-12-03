@@ -1,0 +1,227 @@
+{
+ "source": "mechanism",
+ "provenance": "handcrafted mechanism-informed graph, commit 2f71fab (2026-12-01)",
+ "mapping": {
+  "renamed": {
+   "a_inlet": "a_inlet_fan",
+   "a_exhaust": "a_exhaust_fan",
+   "a_water": "a_water_up"
+  },
+  "remapped": {
+   "time->air_temp": "weather->air_temp",
+   "time->humidity": "weather->humidity"
+  },
+  "added": [
+   "time->weather"
+  ]
+ },
+ "amendments": [],
+ "n_edges": 41,
+ "edges": [
+  {
+   "src": "a_heater",
+   "dst": "air_temp",
+   "type": "actuation"
+  },
+  {
+   "src": "a_inlet_fan",
+   "dst": "air_temp",
+   "type": "actuation"
+  },
+  {
+   "src": "a_exhaust_fan",
+   "dst": "air_temp",
+   "type": "actuation"
+  },
+  {
+   "src": "a_cooler",
+   "dst": "air_temp",
+   "type": "actuation"
+  },
+  {
+   "src": "a_cooler",
+   "dst": "humidity",
+   "type": "actuation"
+  },
+  {
+   "src": "a_cooler",
+   "dst": "co2",
+   "type": "actuation"
+  },
+  {
+   "src": "a_inlet_fan",
+   "dst": "humidity",
+   "type": "actuation"
+  },
+  {
+   "src": "a_exhaust_fan",
+   "dst": "humidity",
+   "type": "actuation"
+  },
+  {
+   "src": "a_inlet_fan",
+   "dst": "co2",
+   "type": "actuation"
+  },
+  {
+   "src": "a_exhaust_fan",
+   "dst": "co2",
+   "type": "actuation"
+  },
+  {
+   "src": "a_light",
+   "dst": "light",
+   "type": "actuation"
+  },
+  {
+   "src": "a_light",
+   "dst": "air_temp",
+   "type": "actuation"
+  },
+  {
+   "src": "a_ph_up",
+   "dst": "ph",
+   "type": "actuation"
+  },
+  {
+   "src": "a_ph_down",
+   "dst": "ph",
+   "type": "actuation"
+  },
+  {
+   "src": "a_ec_up",
+   "dst": "ec",
+   "type": "actuation"
+  },
+  {
+   "src": "a_ec_up",
+   "dst": "ph",
+   "type": "actuation"
+  },
+  {
+   "src": "a_water_up",
+   "dst": "reservoir",
+   "type": "actuation"
+  },
+  {
+   "src": "a_water_up",
+   "dst": "ec",
+   "type": "actuation"
+  },
+  {
+   "src": "a_water_up",
+   "dst": "ph",
+   "type": "actuation"
+  },
+  {
+   "src": "time",
+   "dst": "light",
+   "type": "exogenous"
+  },
+  {
+   "src": "weather",
+   "dst": "air_temp",
+   "type": "exogenous"
+  },
+  {
+   "src": "weather",
+   "dst": "humidity",
+   "type": "exogenous"
+  },
+  {
+   "src": "air_temp",
+   "dst": "humidity",
+   "type": "physics"
+  },
+  {
+   "src": "air_temp",
+   "dst": "water_temp",
+   "type": "physics"
+  },
+  {
+   "src": "air_temp",
+   "dst": "plant",
+   "type": "crop_response"
+  },
+  {
+   "src": "humidity",
+   "dst": "plant",
+   "type": "crop_response"
+  },
+  {
+   "src": "co2",
+   "dst": "plant",
+   "type": "crop_response"
+  },
+  {
+   "src": "light",
+   "dst": "plant",
+   "type": "crop_response"
+  },
+  {
+   "src": "light",
+   "dst": "air_temp",
+   "type": "physics"
+  },
+  {
+   "src": "ph",
+   "dst": "plant",
+   "type": "crop_response"
+  },
+  {
+   "src": "ec",
+   "dst": "plant",
+   "type": "crop_response"
+  },
+  {
+   "src": "water_temp",
+   "dst": "plant",
+   "type": "crop_response"
+  },
+  {
+   "src": "plant",
+   "dst": "reservoir",
+   "type": "crop_feedback"
+  },
+  {
+   "src": "plant",
+   "dst": "humidity",
+   "type": "crop_feedback"
+  },
+  {
+   "src": "plant",
+   "dst": "co2",
+   "type": "crop_feedback"
+  },
+  {
+   "src": "plant",
+   "dst": "ph",
+   "type": "crop_feedback"
+  },
+  {
+   "src": "plant",
+   "dst": "ec",
+   "type": "crop_feedback"
+  },
+  {
+   "src": "reservoir",
+   "dst": "ec",
+   "type": "physics"
+  },
+  {
+   "src": "reservoir",
+   "dst": "ph",
+   "type": "physics"
+  },
+  {
+   "src": "reservoir",
+   "dst": "plant",
+   "type": "crop_response"
+  },
+  {
+   "src": "time",
+   "dst": "weather",
+   "type": "exogenous"
+  }
+ ]
+}

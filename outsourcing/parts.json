@@ -1,132 +1,8423 @@
 {
-  "_about": "Work split into numbered parts. Each part = a list of [arm, seed] tasks run on one Kaggle notebook. Add new batches without touching the notebook.",
-  "stage3": {
-    "_about": "MIG study, one task per part (one seed of one arm, 2M steps, with validation curve). Parts 1-9 are the core comparison (MIG-DAG, MIG-cyclic, MLP reference); 10-21 are the controls. Run after the pilot gate (passed 2026-12-01).",
-    "1": [
-      [
-        "mig_dag",
-        0
-      ]
-    ],
-    "2": [
-      [
-        "mig_dag",
-        1
-      ]
-    ],
-    "3": [
-      [
-        "mig_dag",
-        2
-      ]
-    ],
-    "4": [
-      [
-        "mig_cyclic",
-        0
-      ]
-    ],
-    "5": [
-      [
-        "mig_cyclic",
-        1
-      ]
-    ],
-    "6": [
-      [
-        "mig_cyclic",
-        2
-      ]
-    ],
-    "7": [
-      [
-        "mlp_residual_curve",
-        0
-      ]
-    ],
-    "8": [
-      [
-        "mlp_residual_curve",
-        1
-      ]
-    ],
-    "9": [
-      [
-        "mlp_residual_curve",
-        2
-      ]
-    ],
-    "10": [
-      [
-        "mig_random",
-        0
-      ]
-    ],
-    "11": [
-      [
-        "mig_random",
-        1
-      ]
-    ],
-    "12": [
-      [
-        "mig_random",
-        2
-      ]
-    ],
-    "13": [
-      [
-        "mig_full",
-        0
-      ]
-    ],
-    "14": [
-      [
-        "mig_full",
-        1
-      ]
-    ],
-    "15": [
-      [
-        "mig_full",
-        2
-      ]
-    ],
-    "16": [
-      [
-        "mig_none",
-        0
-      ]
-    ],
-    "17": [
-      [
-        "mig_none",
-        1
-      ]
-    ],
-    "18": [
-      [
-        "mig_none",
-        2
-      ]
-    ],
-    "19": [
-      [
-        "mig_dag_shared",
-        0
-      ]
-    ],
-    "20": [
-      [
-        "mig_dag_shared",
-        1
-      ]
-    ],
-    "21": [
-      [
-        "mig_dag_shared",
-        2
-      ]
-    ]
-  }
+ "_about": "Work split into numbered parts per batch. Each part = a list of tasks {verb, args} run by outsourcing/run_part.py (one Kaggle session). Batches run in stage order; see README.md. Regenerate a batch with `python -m experiments parts <batch>`.",
+ "s0_checks": {
+  "_about": "s0_checks: 3 tasks, 3 per part. Needs: nothing. Hardware: cpu.",
+  "1": [
+   {
+    "verb": "calibrate"
+   },
+   {
+    "verb": "identify"
+   },
+   {
+    "verb": "g0"
+   }
+  ]
+ },
+ "s0_pilot": {
+  "_about": "s0_pilot: 4 tasks, 1 per part. Needs: frozen/scale.json, frozen/graphs/mechanism.json. Hardware: mixed.",
+  "1": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "pilot_mlp_residual",
+     "seed": 0
+    }
+   }
+  ],
+  "2": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "pilot_gat_mechanism",
+     "seed": 0
+    }
+   }
+  ],
+  "3": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "pilot_gat_complete",
+     "seed": 0
+    }
+   }
+  ],
+  "4": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "pilot_ppo_mlp",
+     "seed": 0
+    }
+   }
+  ]
+ },
+ "s0_morris": {
+  "_about": "s0_morris: 20 tasks, 2 per part. Needs: nothing. Hardware: cpu.",
+  "1": [
+   {
+    "verb": "morris",
+    "args": {
+     "shard": 1,
+     "shards": 20
+    }
+   },
+   {
+    "verb": "morris",
+    "args": {
+     "shard": 2,
+     "shards": 20
+    }
+   }
+  ],
+  "2": [
+   {
+    "verb": "morris",
+    "args": {
+     "shard": 3,
+     "shards": 20
+    }
+   },
+   {
+    "verb": "morris",
+    "args": {
+     "shard": 4,
+     "shards": 20
+    }
+   }
+  ],
+  "3": [
+   {
+    "verb": "morris",
+    "args": {
+     "shard": 5,
+     "shards": 20
+    }
+   },
+   {
+    "verb": "morris",
+    "args": {
+     "shard": 6,
+     "shards": 20
+    }
+   }
+  ],
+  "4": [
+   {
+    "verb": "morris",
+    "args": {
+     "shard": 7,
+     "shards": 20
+    }
+   },
+   {
+    "verb": "morris",
+    "args": {
+     "shard": 8,
+     "shards": 20
+    }
+   }
+  ],
+  "5": [
+   {
+    "verb": "morris",
+    "args": {
+     "shard": 9,
+     "shards": 20
+    }
+   },
+   {
+    "verb": "morris",
+    "args": {
+     "shard": 10,
+     "shards": 20
+    }
+   }
+  ],
+  "6": [
+   {
+    "verb": "morris",
+    "args": {
+     "shard": 11,
+     "shards": 20
+    }
+   },
+   {
+    "verb": "morris",
+    "args": {
+     "shard": 12,
+     "shards": 20
+    }
+   }
+  ],
+  "7": [
+   {
+    "verb": "morris",
+    "args": {
+     "shard": 13,
+     "shards": 20
+    }
+   },
+   {
+    "verb": "morris",
+    "args": {
+     "shard": 14,
+     "shards": 20
+    }
+   }
+  ],
+  "8": [
+   {
+    "verb": "morris",
+    "args": {
+     "shard": 15,
+     "shards": 20
+    }
+   },
+   {
+    "verb": "morris",
+    "args": {
+     "shard": 16,
+     "shards": 20
+    }
+   }
+  ],
+  "9": [
+   {
+    "verb": "morris",
+    "args": {
+     "shard": 17,
+     "shards": 20
+    }
+   },
+   {
+    "verb": "morris",
+    "args": {
+     "shard": 18,
+     "shards": 20
+    }
+   }
+  ],
+  "10": [
+   {
+    "verb": "morris",
+    "args": {
+     "shard": 19,
+     "shards": 20
+    }
+   },
+   {
+    "verb": "morris",
+    "args": {
+     "shard": 20,
+     "shards": 20
+    }
+   }
+  ]
+ },
+ "s1_front": {
+  "_about": "s1_front: 16 tasks, 1 per part. Needs: frozen/scale.json, frozen/pid_simc.json (s0_checks + freeze scale + freeze pid_simc). Hardware: cpu.",
+  "1": [
+   {
+    "verb": "front",
+    "args": {
+     "k": 0
+    }
+   }
+  ],
+  "2": [
+   {
+    "verb": "front",
+    "args": {
+     "k": 1
+    }
+   }
+  ],
+  "3": [
+   {
+    "verb": "front",
+    "args": {
+     "k": 2
+    }
+   }
+  ],
+  "4": [
+   {
+    "verb": "front",
+    "args": {
+     "k": 3
+    }
+   }
+  ],
+  "5": [
+   {
+    "verb": "front",
+    "args": {
+     "k": 4
+    }
+   }
+  ],
+  "6": [
+   {
+    "verb": "front",
+    "args": {
+     "k": 5
+    }
+   }
+  ],
+  "7": [
+   {
+    "verb": "front",
+    "args": {
+     "k": 6
+    }
+   }
+  ],
+  "8": [
+   {
+    "verb": "front",
+    "args": {
+     "k": 7
+    }
+   }
+  ],
+  "9": [
+   {
+    "verb": "front",
+    "args": {
+     "k": 8
+    }
+   }
+  ],
+  "10": [
+   {
+    "verb": "front",
+    "args": {
+     "k": 9
+    }
+   }
+  ],
+  "11": [
+   {
+    "verb": "front",
+    "args": {
+     "k": 10
+    }
+   }
+  ],
+  "12": [
+   {
+    "verb": "front",
+    "args": {
+     "k": 11
+    }
+   }
+  ],
+  "13": [
+   {
+    "verb": "front",
+    "args": {
+     "k": 12
+    }
+   }
+  ],
+  "14": [
+   {
+    "verb": "front",
+    "args": {
+     "k": 13
+    }
+   }
+  ],
+  "15": [
+   {
+    "verb": "front",
+    "args": {
+     "k": 14
+    }
+   }
+  ],
+  "16": [
+   {
+    "verb": "baseline",
+    "args": {
+     "arm": "rules_default"
+    }
+   }
+  ]
+ },
+ "s1_rules": {
+  "_about": "s1_rules: 1 tasks, 1 per part. Needs: frozen/wstar.json (select-w). Hardware: cpu.",
+  "1": [
+   {
+    "verb": "tune_rules"
+   }
+  ]
+ },
+ "s1_baselines": {
+  "_about": "s1_baselines: 9 tasks, 3 per part. Needs: frozen/rules_tuned.json (freeze rules_tuned). Hardware: cpu.",
+  "1": [
+   {
+    "verb": "baseline",
+    "args": {
+     "arm": "do_nothing"
+    }
+   },
+   {
+    "verb": "baseline",
+    "args": {
+     "arm": "rules_privileged"
+    }
+   },
+   {
+    "verb": "baseline",
+    "args": {
+     "arm": "rules_tuned"
+    }
+   }
+  ],
+  "2": [
+   {
+    "verb": "baseline",
+    "args": {
+     "arm": "pid_simc"
+    }
+   },
+   {
+    "verb": "baseline",
+    "args": {
+     "arm": "pid_tuned"
+    }
+   },
+   {
+    "verb": "baseline",
+    "args": {
+     "arm": "pid_alt1"
+    }
+   }
+  ],
+  "3": [
+   {
+    "verb": "baseline",
+    "args": {
+     "arm": "pid_alt2"
+    }
+   },
+   {
+    "verb": "baseline",
+    "args": {
+     "arm": "rules_tuned_3min"
+    }
+   },
+   {
+    "verb": "baseline",
+    "args": {
+     "arm": "pid_tuned_3min"
+    }
+   }
+  ]
+ },
+ "s2_tune": {
+  "_about": "s2_tune: 32 tasks, 1 per part. Needs: gate G1 passed, frozen/rules_tuned.json, frozen/graphs/{mechanism,causal_sim,causal_data}.json. Hardware: mixed.",
+  "1": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_mlp_residual_g0.995_lr0.0001",
+     "seed": 100
+    }
+   }
+  ],
+  "2": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_mlp_residual_g0.995_lr0.0001",
+     "seed": 101
+    }
+   }
+  ],
+  "3": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_mlp_residual_g0.995_lr0.0003",
+     "seed": 100
+    }
+   }
+  ],
+  "4": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_mlp_residual_g0.995_lr0.0003",
+     "seed": 101
+    }
+   }
+  ],
+  "5": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_mlp_residual_g0.999_lr0.0001",
+     "seed": 100
+    }
+   }
+  ],
+  "6": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_mlp_residual_g0.999_lr0.0001",
+     "seed": 101
+    }
+   }
+  ],
+  "7": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_mlp_residual_g0.999_lr0.0003",
+     "seed": 100
+    }
+   }
+  ],
+  "8": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_mlp_residual_g0.999_lr0.0003",
+     "seed": 101
+    }
+   }
+  ],
+  "9": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_gat_g0.995_lr0.0001",
+     "seed": 100
+    }
+   }
+  ],
+  "10": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_gat_g0.995_lr0.0001",
+     "seed": 101
+    }
+   }
+  ],
+  "11": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_gat_g0.995_lr0.0003",
+     "seed": 100
+    }
+   }
+  ],
+  "12": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_gat_g0.995_lr0.0003",
+     "seed": 101
+    }
+   }
+  ],
+  "13": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_gat_g0.999_lr0.0001",
+     "seed": 100
+    }
+   }
+  ],
+  "14": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_gat_g0.999_lr0.0001",
+     "seed": 101
+    }
+   }
+  ],
+  "15": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_gat_g0.999_lr0.0003",
+     "seed": 100
+    }
+   }
+  ],
+  "16": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_gat_g0.999_lr0.0003",
+     "seed": 101
+    }
+   }
+  ],
+  "17": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_mmlp_g0.995_lr0.0001",
+     "seed": 100
+    }
+   }
+  ],
+  "18": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_mmlp_g0.995_lr0.0001",
+     "seed": 101
+    }
+   }
+  ],
+  "19": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_mmlp_g0.995_lr0.0003",
+     "seed": 100
+    }
+   }
+  ],
+  "20": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_mmlp_g0.995_lr0.0003",
+     "seed": 101
+    }
+   }
+  ],
+  "21": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_mmlp_g0.999_lr0.0001",
+     "seed": 100
+    }
+   }
+  ],
+  "22": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_mmlp_g0.999_lr0.0001",
+     "seed": 101
+    }
+   }
+  ],
+  "23": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_mmlp_g0.999_lr0.0003",
+     "seed": 100
+    }
+   }
+  ],
+  "24": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_mmlp_g0.999_lr0.0003",
+     "seed": 101
+    }
+   }
+  ],
+  "25": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_ppo_mlp_g0.995_lr0.0001",
+     "seed": 100
+    }
+   }
+  ],
+  "26": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_ppo_mlp_g0.995_lr0.0001",
+     "seed": 101
+    }
+   }
+  ],
+  "27": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_ppo_mlp_g0.995_lr0.0003",
+     "seed": 100
+    }
+   }
+  ],
+  "28": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_ppo_mlp_g0.995_lr0.0003",
+     "seed": 101
+    }
+   }
+  ],
+  "29": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_ppo_mlp_g0.999_lr0.0001",
+     "seed": 100
+    }
+   }
+  ],
+  "30": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_ppo_mlp_g0.999_lr0.0001",
+     "seed": 101
+    }
+   }
+  ],
+  "31": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_ppo_mlp_g0.999_lr0.0003",
+     "seed": 100
+    }
+   }
+  ],
+  "32": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "tune_ppo_mlp_g0.999_lr0.0003",
+     "seed": 101
+    }
+   }
+  ]
+ },
+ "s3_main": {
+  "_about": "s3_main: 40 tasks, 1 per part. Needs: frozen/hyper.json, frozen/power.json (select-hyper = G2) and PREREGISTRATION.md. Hardware: mixed.",
+  "1": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 0
+    }
+   }
+  ],
+  "2": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 1
+    }
+   }
+  ],
+  "3": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 2
+    }
+   }
+  ],
+  "4": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 3
+    }
+   }
+  ],
+  "5": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 4
+    }
+   }
+  ],
+  "6": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 5
+    }
+   }
+  ],
+  "7": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 6
+    }
+   }
+  ],
+  "8": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 7
+    }
+   }
+  ],
+  "9": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 8
+    }
+   }
+  ],
+  "10": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 9
+    }
+   }
+  ],
+  "11": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 0
+    }
+   }
+  ],
+  "12": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 1
+    }
+   }
+  ],
+  "13": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 2
+    }
+   }
+  ],
+  "14": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 3
+    }
+   }
+  ],
+  "15": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 4
+    }
+   }
+  ],
+  "16": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 5
+    }
+   }
+  ],
+  "17": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 6
+    }
+   }
+  ],
+  "18": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 7
+    }
+   }
+  ],
+  "19": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 8
+    }
+   }
+  ],
+  "20": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 9
+    }
+   }
+  ],
+  "21": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 0
+    }
+   }
+  ],
+  "22": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 1
+    }
+   }
+  ],
+  "23": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 2
+    }
+   }
+  ],
+  "24": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 3
+    }
+   }
+  ],
+  "25": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 4
+    }
+   }
+  ],
+  "26": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 5
+    }
+   }
+  ],
+  "27": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 6
+    }
+   }
+  ],
+  "28": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 7
+    }
+   }
+  ],
+  "29": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 8
+    }
+   }
+  ],
+  "30": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 9
+    }
+   }
+  ],
+  "31": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 0
+    }
+   }
+  ],
+  "32": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 1
+    }
+   }
+  ],
+  "33": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 2
+    }
+   }
+  ],
+  "34": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 3
+    }
+   }
+  ],
+  "35": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 4
+    }
+   }
+  ],
+  "36": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 5
+    }
+   }
+  ],
+  "37": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 6
+    }
+   }
+  ],
+  "38": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 7
+    }
+   }
+  ],
+  "39": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 8
+    }
+   }
+  ],
+  "40": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 9
+    }
+   }
+  ]
+ },
+ "s3_secondary": {
+  "_about": "s3_secondary: 50 tasks, 1 per part. Needs: as s3_main. Hardware: mixed.",
+  "1": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 0
+    }
+   }
+  ],
+  "2": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 1
+    }
+   }
+  ],
+  "3": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 2
+    }
+   }
+  ],
+  "4": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 3
+    }
+   }
+  ],
+  "5": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 4
+    }
+   }
+  ],
+  "6": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 0
+    }
+   }
+  ],
+  "7": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 1
+    }
+   }
+  ],
+  "8": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 2
+    }
+   }
+  ],
+  "9": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 3
+    }
+   }
+  ],
+  "10": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 4
+    }
+   }
+  ],
+  "11": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 0
+    }
+   }
+  ],
+  "12": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 1
+    }
+   }
+  ],
+  "13": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 2
+    }
+   }
+  ],
+  "14": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 3
+    }
+   }
+  ],
+  "15": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 4
+    }
+   }
+  ],
+  "16": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 0
+    }
+   }
+  ],
+  "17": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 1
+    }
+   }
+  ],
+  "18": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 2
+    }
+   }
+  ],
+  "19": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 3
+    }
+   }
+  ],
+  "20": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 4
+    }
+   }
+  ],
+  "21": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 0
+    }
+   }
+  ],
+  "22": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 1
+    }
+   }
+  ],
+  "23": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 2
+    }
+   }
+  ],
+  "24": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 3
+    }
+   }
+  ],
+  "25": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 4
+    }
+   }
+  ],
+  "26": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 0
+    }
+   }
+  ],
+  "27": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 1
+    }
+   }
+  ],
+  "28": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 2
+    }
+   }
+  ],
+  "29": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 3
+    }
+   }
+  ],
+  "30": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 4
+    }
+   }
+  ],
+  "31": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 0
+    }
+   }
+  ],
+  "32": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 1
+    }
+   }
+  ],
+  "33": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 2
+    }
+   }
+  ],
+  "34": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 3
+    }
+   }
+  ],
+  "35": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 4
+    }
+   }
+  ],
+  "36": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 0
+    }
+   }
+  ],
+  "37": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 1
+    }
+   }
+  ],
+  "38": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 2
+    }
+   }
+  ],
+  "39": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 3
+    }
+   }
+  ],
+  "40": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 4
+    }
+   }
+  ],
+  "41": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 0
+    }
+   }
+  ],
+  "42": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 1
+    }
+   }
+  ],
+  "43": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 2
+    }
+   }
+  ],
+  "44": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 3
+    }
+   }
+  ],
+  "45": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 4
+    }
+   }
+  ],
+  "46": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 0
+    }
+   }
+  ],
+  "47": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 1
+    }
+   }
+  ],
+  "48": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 2
+    }
+   }
+  ],
+  "49": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 3
+    }
+   }
+  ],
+  "50": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 4
+    }
+   }
+  ]
+ },
+ "s3_ablate": {
+  "_about": "s3_ablate: 12 tasks, 1 per part. Needs: as s3_main. Hardware: mixed.",
+  "1": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_self",
+     "seed": 0
+    }
+   }
+  ],
+  "2": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_self",
+     "seed": 1
+    }
+   }
+  ],
+  "3": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_self",
+     "seed": 2
+    }
+   }
+  ],
+  "4": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism_noprop",
+     "seed": 0
+    }
+   }
+  ],
+  "5": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism_noprop",
+     "seed": 1
+    }
+   }
+  ],
+  "6": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism_noprop",
+     "seed": 2
+    }
+   }
+  ],
+  "7": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual_w_alt1",
+     "seed": 0
+    }
+   }
+  ],
+  "8": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual_w_alt1",
+     "seed": 1
+    }
+   }
+  ],
+  "9": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual_w_alt1",
+     "seed": 2
+    }
+   }
+  ],
+  "10": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual_w_alt2",
+     "seed": 0
+    }
+   }
+  ],
+  "11": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual_w_alt2",
+     "seed": 1
+    }
+   }
+  ],
+  "12": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual_w_alt2",
+     "seed": 2
+    }
+   }
+  ]
+ },
+ "s4_stress": {
+  "_about": "s4_stress: 644 tasks, 7 per part. Needs: s3_main done. Hardware: cpu.",
+  "1": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 0,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 0,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 0,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 0,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 0,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 0,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 0,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "2": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 1,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 1,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 1,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 1,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 1,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 1,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 1,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "3": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 2,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 2,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 2,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 2,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 2,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 2,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 2,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "4": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 3,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 3,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 3,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 3,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 3,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 3,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 3,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "5": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 4,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 4,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 4,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 4,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 4,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 4,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 4,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "6": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 5,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 5,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 5,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 5,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 5,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 5,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 5,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "7": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 6,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 6,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 6,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 6,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 6,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 6,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 6,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "8": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 7,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 7,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 7,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 7,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 7,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 7,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 7,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "9": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 8,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 8,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 8,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 8,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 8,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 8,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 8,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "10": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 9,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 9,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 9,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 9,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 9,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 9,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual",
+     "seed": 9,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "11": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 0,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 0,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 0,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 0,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 0,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 0,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 0,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "12": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 1,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 1,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 1,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 1,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 1,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 1,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 1,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "13": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 2,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 2,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 2,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 2,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 2,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 2,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 2,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "14": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 3,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 3,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 3,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 3,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 3,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 3,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 3,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "15": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 4,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 4,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 4,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 4,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 4,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 4,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 4,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "16": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 5,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 5,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 5,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 5,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 5,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 5,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 5,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "17": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 6,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 6,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 6,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 6,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 6,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 6,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 6,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "18": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 7,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 7,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 7,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 7,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 7,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 7,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 7,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "19": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 8,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 8,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 8,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 8,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 8,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 8,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 8,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "20": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 9,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 9,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 9,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 9,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 9,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 9,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism",
+     "seed": 9,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "21": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 0,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 0,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 0,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 0,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 0,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 0,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 0,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "22": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 1,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 1,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 1,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 1,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 1,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 1,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 1,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "23": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 2,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 2,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 2,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 2,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 2,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 2,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 2,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "24": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 3,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 3,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 3,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 3,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 3,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 3,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 3,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "25": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 4,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 4,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 4,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 4,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 4,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 4,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 4,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "26": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 5,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 5,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 5,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 5,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 5,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 5,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 5,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "27": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 6,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 6,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 6,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 6,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 6,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 6,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 6,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "28": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 7,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 7,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 7,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 7,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 7,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 7,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 7,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "29": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 8,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 8,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 8,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 8,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 8,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 8,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 8,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "30": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 9,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 9,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 9,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 9,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 9,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 9,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_complete",
+     "seed": 9,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "31": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 0,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 0,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 0,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 0,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 0,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 0,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 0,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "32": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 1,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 1,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 1,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 1,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 1,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 1,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 1,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "33": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 2,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 2,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 2,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 2,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 2,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 2,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 2,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "34": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 3,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 3,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 3,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 3,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 3,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 3,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 3,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "35": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 4,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 4,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 4,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 4,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 4,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 4,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 4,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "36": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 5,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 5,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 5,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 5,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 5,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 5,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 5,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "37": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 6,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 6,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 6,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 6,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 6,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 6,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 6,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "38": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 7,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 7,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 7,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 7,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 7,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 7,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 7,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "39": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 8,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 8,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 8,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 8,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 8,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 8,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 8,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "40": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 9,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 9,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 9,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 9,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 9,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 9,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_mechanism",
+     "seed": 9,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "41": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 0,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 0,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 0,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 0,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 0,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 0,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 0,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "42": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 1,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 1,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 1,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 1,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 1,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 1,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 1,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "43": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 2,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 2,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 2,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 2,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 2,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 2,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 2,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "44": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 3,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 3,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 3,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 3,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 3,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 3,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 3,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "45": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 4,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 4,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 4,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 4,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 4,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 4,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_sim",
+     "seed": 4,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "46": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 0,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 0,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 0,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 0,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 0,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 0,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 0,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "47": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 1,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 1,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 1,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 1,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 1,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 1,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 1,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "48": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 2,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 2,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 2,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 2,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 2,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 2,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 2,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "49": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 3,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 3,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 3,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 3,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 3,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 3,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 3,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "50": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 4,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 4,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 4,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 4,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 4,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 4,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_causal_data",
+     "seed": 4,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "51": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 0,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 0,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 0,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 0,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 0,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 0,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 0,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "52": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 1,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 1,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 1,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 1,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 1,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 1,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 1,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "53": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 2,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 2,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 2,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 2,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 2,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 2,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 2,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "54": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 3,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 3,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 3,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 3,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 3,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 3,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 3,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "55": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 4,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 4,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 4,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 4,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 4,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 4,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_sim",
+     "seed": 4,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "56": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 0,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 0,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 0,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 0,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 0,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 0,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 0,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "57": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 1,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 1,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 1,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 1,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 1,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 1,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 1,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "58": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 2,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 2,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 2,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 2,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 2,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 2,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 2,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "59": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 3,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 3,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 3,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 3,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 3,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 3,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 3,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "60": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 4,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 4,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 4,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 4,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 4,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 4,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_rewired_causal_data",
+     "seed": 4,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "61": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 0,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 0,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 0,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 0,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 0,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 0,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 0,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "62": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 1,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 1,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 1,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 1,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 1,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 1,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 1,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "63": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 2,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 2,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 2,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 2,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 2,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 2,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 2,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "64": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 3,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 3,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 3,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 3,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 3,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 3,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 3,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "65": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 4,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 4,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 4,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 4,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 4,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 4,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_mechanism",
+     "seed": 4,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "66": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 0,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 0,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 0,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 0,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 0,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 0,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 0,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "67": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 1,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 1,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 1,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 1,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 1,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 1,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 1,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "68": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 2,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 2,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 2,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 2,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 2,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 2,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 2,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "69": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 3,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 3,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 3,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 3,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 3,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 3,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 3,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "70": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 4,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 4,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 4,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 4,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 4,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 4,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_sim",
+     "seed": 4,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "71": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 0,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 0,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 0,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 0,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 0,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 0,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 0,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "72": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 1,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 1,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 1,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 1,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 1,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 1,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 1,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "73": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 2,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 2,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 2,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 2,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 2,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 2,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 2,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "74": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 3,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 3,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 3,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 3,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 3,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 3,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 3,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "75": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 4,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 4,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 4,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 4,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 4,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 4,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_causal_data",
+     "seed": 4,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "76": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 0,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 0,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 0,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 0,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 0,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 0,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 0,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "77": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 1,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 1,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 1,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 1,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 1,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 1,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 1,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "78": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 2,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 2,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 2,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 2,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 2,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 2,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 2,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "79": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 3,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 3,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 3,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 3,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 3,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 3,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 3,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "80": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 4,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 4,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 4,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 4,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 4,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 4,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mmlp_complete",
+     "seed": 4,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "81": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 0,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 0,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 0,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 0,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 0,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 0,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 0,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "82": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 1,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 1,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 1,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 1,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 1,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 1,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 1,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "83": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 2,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 2,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 2,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 2,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 2,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 2,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 2,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "84": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 3,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 3,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 3,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 3,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 3,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 3,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 3,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "85": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 4,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 4,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 4,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 4,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 4,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 4,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_matched",
+     "seed": 4,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "86": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 0,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 0,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 0,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 0,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 0,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 0,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 0,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "87": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 1,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 1,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 1,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 1,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 1,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 1,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 1,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "88": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 2,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 2,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 2,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 2,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 2,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 2,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 2,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "89": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 3,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 3,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 3,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 3,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 3,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 3,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 3,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "90": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 4,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 4,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 4,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 4,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 4,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 4,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "ppo_mlp",
+     "seed": 4,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "91": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "rules_tuned",
+     "seed": 0,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "rules_tuned",
+     "seed": 0,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "rules_tuned",
+     "seed": 0,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "rules_tuned",
+     "seed": 0,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "rules_tuned",
+     "seed": 0,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "rules_tuned",
+     "seed": 0,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "rules_tuned",
+     "seed": 0,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "92": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "pid_tuned",
+     "seed": 0,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "pid_tuned",
+     "seed": 0,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "pid_tuned",
+     "seed": 0,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "pid_tuned",
+     "seed": 0,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "pid_tuned",
+     "seed": 0,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "pid_tuned",
+     "seed": 0,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "pid_tuned",
+     "seed": 0,
+     "family": "shield_off"
+    }
+   }
+  ]
+ },
+ "s5_robust": {
+  "_about": "s5_robust: 20 tasks, 1 per part. Needs: s3_main done. Hardware: mixed.",
+  "1": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 0
+    }
+   }
+  ],
+  "2": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 1
+    }
+   }
+  ],
+  "3": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 2
+    }
+   }
+  ],
+  "4": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 3
+    }
+   }
+  ],
+  "5": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 4
+    }
+   }
+  ],
+  "6": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 0
+    }
+   }
+  ],
+  "7": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 1
+    }
+   }
+  ],
+  "8": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 2
+    }
+   }
+  ],
+  "9": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 3
+    }
+   }
+  ],
+  "10": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 4
+    }
+   }
+  ],
+  "11": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 0
+    }
+   }
+  ],
+  "12": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 1
+    }
+   }
+  ],
+  "13": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 2
+    }
+   }
+  ],
+  "14": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 3
+    }
+   }
+  ],
+  "15": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 4
+    }
+   }
+  ],
+  "16": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 0
+    }
+   }
+  ],
+  "17": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 1
+    }
+   }
+  ],
+  "18": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 2
+    }
+   }
+  ],
+  "19": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 3
+    }
+   }
+  ],
+  "20": [
+   {
+    "verb": "train",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 4
+    }
+   }
+  ]
+ },
+ "s5_stress": {
+  "_about": "s5_stress: 140 tasks, 7 per part. Needs: s5_robust done. Hardware: cpu.",
+  "1": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 0,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 0,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 0,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 0,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 0,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 0,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 0,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "2": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 1,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 1,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 1,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 1,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 1,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 1,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 1,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "3": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 2,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 2,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 2,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 2,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 2,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 2,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 2,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "4": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 3,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 3,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 3,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 3,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 3,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 3,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 3,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "5": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 4,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 4,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 4,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 4,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 4,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 4,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_drwide",
+     "seed": 4,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "6": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 0,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 0,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 0,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 0,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 0,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 0,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 0,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "7": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 1,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 1,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 1,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 1,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 1,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 1,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 1,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "8": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 2,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 2,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 2,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 2,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 2,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 2,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 2,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "9": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 3,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 3,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 3,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 3,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 3,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 3,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 3,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "10": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 4,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 4,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 4,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 4,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 4,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 4,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_drwide",
+     "seed": 4,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "11": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 0,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 0,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 0,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 0,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 0,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 0,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 0,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "12": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 1,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 1,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 1,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 1,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 1,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 1,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 1,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "13": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 2,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 2,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 2,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 2,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 2,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 2,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 2,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "14": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 3,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 3,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 3,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 3,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 3,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 3,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 3,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "15": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 4,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 4,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 4,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 4,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 4,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 4,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "mlp_residual_rarl",
+     "seed": 4,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "16": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 0,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 0,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 0,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 0,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 0,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 0,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 0,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "17": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 1,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 1,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 1,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 1,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 1,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 1,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 1,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "18": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 2,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 2,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 2,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 2,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 2,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 2,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 2,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "19": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 3,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 3,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 3,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 3,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 3,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 3,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 3,
+     "family": "shield_off"
+    }
+   }
+  ],
+  "20": [
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 4,
+     "family": "sites"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 4,
+     "family": "scale"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 4,
+     "family": "hardware"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 4,
+     "family": "physics"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 4,
+     "family": "sensors"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 4,
+     "family": "actuators"
+    }
+   },
+   {
+    "verb": "stress",
+    "args": {
+     "arm": "gat_mechanism_rarl",
+     "seed": 4,
+     "family": "shield_off"
+    }
+   }
+  ]
+ },
+ "s6_mpc": {
+  "_about": "s6_mpc: 12 tasks, 2 per part. Needs: frozen/wstar.json. Hardware: cpu.",
+  "1": [
+   {
+    "verb": "mpc",
+    "args": {
+     "shard": 1,
+     "shards": 12
+    }
+   },
+   {
+    "verb": "mpc",
+    "args": {
+     "shard": 2,
+     "shards": 12
+    }
+   }
+  ],
+  "2": [
+   {
+    "verb": "mpc",
+    "args": {
+     "shard": 3,
+     "shards": 12
+    }
+   },
+   {
+    "verb": "mpc",
+    "args": {
+     "shard": 4,
+     "shards": 12
+    }
+   }
+  ],
+  "3": [
+   {
+    "verb": "mpc",
+    "args": {
+     "shard": 5,
+     "shards": 12
+    }
+   },
+   {
+    "verb": "mpc",
+    "args": {
+     "shard": 6,
+     "shards": 12
+    }
+   }
+  ],
+  "4": [
+   {
+    "verb": "mpc",
+    "args": {
+     "shard": 7,
+     "shards": 12
+    }
+   },
+   {
+    "verb": "mpc",
+    "args": {
+     "shard": 8,
+     "shards": 12
+    }
+   }
+  ],
+  "5": [
+   {
+    "verb": "mpc",
+    "args": {
+     "shard": 9,
+     "shards": 12
+    }
+   },
+   {
+    "verb": "mpc",
+    "args": {
+     "shard": 10,
+     "shards": 12
+    }
+   }
+  ],
+  "6": [
+   {
+    "verb": "mpc",
+    "args": {
+     "shard": 11,
+     "shards": 12
+    }
+   },
+   {
+    "verb": "mpc",
+    "args": {
+     "shard": 12,
+     "shards": 12
+    }
+   }
+  ]
+ }
 }

@@ -1,7 +1,13 @@
-gymnasium>=1.0
-numpy
-torch
-stable-baselines3>=2.3
-sb3-contrib>=2.3
-matplotlib
+# Pinned for the study: the version hash in every result covers numpy (major.minor),
+# gymnasium and stable-baselines3, so every machine must use these versions.
+numpy==2.2.6
+scipy==1.13.1
+gymnasium==1.2.1
+stable-baselines3==2.9.0
+sb3-contrib==2.9.0
+pandas==2.2.3
+matplotlib==3.9.2
 pytest
+# torch is not pinned (Kaggle ships its own CUDA build); any torch >= 2.3 works
+torch>=2.3
+tigramite==5.2.9.7

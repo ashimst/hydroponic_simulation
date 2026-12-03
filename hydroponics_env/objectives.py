@@ -25,13 +25,18 @@ also stops all further energy and resource use. The objectives themselves stay
 physical; the penalty only enters the reward.
 
 The scalar reward is ``w . (increments / SCALE)`` for a preference ``w`` on the
-simplex. ``SCALE`` is the default rule controller's per-cycle result on the
-same rig and weather, so every objective is measured relative to that baseline
-(1.0 = "one rule-controller cycle's worth"; quality: one market-grade band).
-This makes weights portable: at a new site, run ``python -m experiments
-calibrate`` there and update ``SCALE``; a given w then means the same trade-off.
+simplex. ``SCALE`` is the default rule controller's mean per-cycle result on the
+training years (nominal physics), so every objective is measured relative to
+that baseline (1.0 = "one rule-controller cycle's worth"; quality: one
+market-grade band). ``SCALE`` and the selected preference w* are frozen in
+``frozen/scale.json`` and ``frozen/wstar.json`` (written by the calibrate and
+select-w steps, committed at the freeze tag); the values below are the
+fall-backs used before calibration (smoke tests, G0).
 """
 from __future__ import annotations
+
+import json
+from pathlib import Path
 
 import numpy as np
 
@@ -39,17 +44,27 @@ NAMES = ("yield_g", "quality", "energy_kwh", "resource_units")
 N_OBJ = len(NAMES)
 UNITS = {"yield_g": "g/plant", "quality": "0-1", "energy_kwh": "kWh/plant", "resource_units": "units/plant"}
 
-# Per-cycle values of the default rule controller on the evaluation scenarios
-# (python -m experiments calibrate). Quality scale = one market-grade band.
-SCALE = np.array([285.0, 0.3, 11.03, 52.4])
+FROZEN = Path(__file__).resolve().parents[1] / "frozen"
+QUALITY_SCALE = 0.3          # one market-grade band
+
+
+def _frozen(name: str):
+    path = FROZEN / name
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+_scale = _frozen("scale.json")
+SCALE = np.array(_scale["scale"] if _scale else [300.0, QUALITY_SCALE, 15.0, 15.0])
+SCALE_IS_FROZEN = _scale is not None
 
 # Paid once when the crop dies: more than any saving a policy could make by ending a
 # cycle early (one cycle of energy + resources is ~1 per unit weight after SCALE).
 CROP_LOSS_PENALTY = 3.0
 
-# Default preference when the env is used without a preference wrapper:
-# replaced by the selected Pareto-optimal w* once the reward-selection stage ran.
-DEFAULT_WEIGHTS = np.array([0.25, 0.35, 0.2, 0.2])
+# Default preference: the selected w* once frozen, else a quality-first placeholder.
+_w = _frozen("wstar.json")
+DEFAULT_WEIGHTS = np.array(_w["weights"] if _w else [0.25, 0.35, 0.2, 0.2])
+WSTAR_IS_FROZEN = _w is not None
 
 
 def normalise(increments: np.ndarray) -> np.ndarray:

@@ -2,6 +2,8 @@
 
 Run once: ``python scripts/fetch_weather.py``. The simulator then reads
 ``data/weather/dhulikhel_hourly.csv`` and never touches the network.
+Stage-4 test sites: ``python scripts/fetch_weather.py --site pokhara`` (also
+biratnagar, jumla) writes ``data/weather/<site>_hourly.csv``.
 
 Source: Open-Meteo historical weather API (ERA5 / ERA5-Land reanalysis), free,
 no API key. Times are local (Asia/Kathmandu).
@@ -17,6 +19,8 @@ from pathlib import Path
 
 LATITUDE = 27.62
 LONGITUDE = 85.55
+SITES = {"dhulikhel": (27.62, 85.55), "pokhara": (28.21, 83.99), "biratnagar": (26.45, 87.27),
+         "jumla": (29.27, 82.18)}
 TIMEZONE = "Asia/Kathmandu"
 VARIABLES = [
     "temperature_2m",         # degC
@@ -28,10 +32,10 @@ VARIABLES = [
 OUT = Path(__file__).resolve().parents[1] / "data" / "weather" / "dhulikhel_hourly.csv"
 
 
-def fetch(start: str, end: str) -> dict:
+def fetch(start: str, end: str, lat: float = LATITUDE, lon: float = LONGITUDE) -> dict:
     query = urllib.parse.urlencode({
-        "latitude": LATITUDE,
-        "longitude": LONGITUDE,
+        "latitude": lat,
+        "longitude": lon,
         "start_date": start,
         "end_date": end,
         "hourly": ",".join(VARIABLES),
@@ -47,10 +51,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--start", default="2019-01-01")
     parser.add_argument("--end", default="2024-12-31")
-    parser.add_argument("--out", type=Path, default=OUT)
+    parser.add_argument("--site", default="dhulikhel", choices=list(SITES))
+    parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args()
+    out = args.out or OUT.with_name(f"{args.site}_hourly.csv")
+    args.out = out
 
-    data = fetch(args.start, args.end)
+    data = fetch(args.start, args.end, *SITES[args.site])
     hourly = data["hourly"]
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with open(args.out, "w", newline="") as f:

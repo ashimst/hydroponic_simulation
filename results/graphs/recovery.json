@@ -1,0 +1,92 @@
+{
+ "cycles1_dither0.0": {
+  "shd": 29,
+  "precision": 0.631578947368421,
+  "recall": 0.35294117647058826,
+  "n_edges": [
+   19,
+   34
+  ],
+  "common": 12
+ },
+ "cycles2_dither0.0": {
+  "shd": 32,
+  "precision": 0.5357142857142857,
+  "recall": 0.4411764705882353,
+  "n_edges": [
+   28,
+   34
+  ],
+  "common": 15
+ },
+ "cycles4_dither0.0": {
+  "shd": 36,
+  "precision": 0.46875,
+  "recall": 0.4411764705882353,
+  "n_edges": [
+   32,
+   34
+  ],
+  "common": 15
+ },
+ "cycles1_dither0.02": {
+  "shd": 28,
+  "precision": 0.6153846153846154,
+  "recall": 0.47058823529411764,
+  "n_edges": [
+   26,
+   34
+  ],
+  "common": 16
+ },
+ "cycles2_dither0.02": {
+  "shd": 31,
+  "precision": 0.5405405405405406,
+  "recall": 0.5882352941176471,
+  "n_edges": [
+   37,
+   34
+  ],
+  "common": 20
+ },
+ "cycles4_dither0.02": {
+  "shd": 31,
+  "precision": 0.5428571428571428,
+  "recall": 0.5588235294117647,
+  "n_edges": [
+   35,
+   34
+  ],
+  "common": 19
+ },
+ "cycles1_dither0.05": {
+  "shd": 27,
+  "precision": 0.6296296296296297,
+  "recall": 0.5,
+  "n_edges": [
+   27,
+   34
+  ],
+  "common": 17
+ },
+ "cycles2_dither0.05": {
+  "shd": 31,
+  "precision": 0.5454545454545454,
+  "recall": 0.5294117647058824,
+  "n_edges": [
+   33,
+   34
+  ],
+  "common": 18
+ },
+ "cycles4_dither0.05": {
+  "shd": 30,
+  "precision": 0.5666666666666667,
+  "recall": 0.5,
+  "n_edges": [
+   30,
+   34
+  ],
+  "common": 17
+ }
+}

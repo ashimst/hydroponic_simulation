@@ -23,6 +23,8 @@ progress.csv
 .pytest_cache/
 
 # Experiment outputs that are regenerated or too large to commit
+archive/
+results/cache/
 results/smoke/
 results/superseded/
 results/logs/

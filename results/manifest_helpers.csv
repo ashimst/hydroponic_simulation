@@ -1,5 +1,0 @@
-task_id,arm,stage,group,seed,est_hours,assignee
-graph_notrend__s0,graph_notrend,benchmark,C,0,1.25,h1
-mlp_residual__s2,mlp_residual,benchmark,D,2,0.63,h1
-graph_oneway__s1,graph_oneway,benchmark,C,1,1.25,h2
-graph_random__s2,graph_random,benchmark,C,2,1.25,h3

@@ -1,78 +1,58 @@
-# Hydroponic lettuce greenhouse: simulator and multi-objective RL study
+# Hydroponic lettuce greenhouse: simulator and a residual, graph-structured RL study
 
-This is a simulator of the Dhulikhel sunlit lettuce greenhouse rig, plus a two-stage reinforcement-learning study. The study first chooses a reward from a Pareto front. It then benchmarks every method against that reward.
+This repository holds a simulator of the Dhulikhel sunlit lettuce greenhouse rig and a pre-registered study of learned control on it.
+
+- **Study design** (claims, protocol, stages): [`RESEARCH_DESIGN.md`](RESEARCH_DESIGN.md).
+- **Simulator model and every parameter** (unit, source, range): [`docs/SIMULATOR.md`](docs/SIMULATOR.md).
 
 ## Layout
 
 ```
-hydroponics_env/     the simulator (Gymnasium env)
-  config.py          every physical and economic parameter, with units
-  weather.py         Dhulikhel weather (Open-Meteo ERA5 CSV; synthetic fallback)
-  climate.py         air temperature, humidity/VPD, CO2, light
-  crop.py            lettuce growth (Van Henten 1994 + light saturation), transpiration, stress, health
-  reservoir.py       volume, EC (nutrient mass balance), pH (buffer + nitrate alkalinisation), water temperature
-  dynamics.py        coupled state + RK4 integrator
-  vision.py          top-down camera: pixel area, greenness, health index
-  quality.py         harvest quality: visual x (1 - tipburn) x (1 - bolting), market grade
-  objectives.py      the 4 objectives and how a preference turns them into a reward
-  sensors.py, env.py observation vector; HydroponicsEnv
-controllers.py       DoNothing, RuleBased(setpoints), Privileged
-experiments/         the study (see experiments/README.md)
-scripts/fetch_weather.py
-tests/
+hydroponics_env/        the simulator (Gymnasium env)
+  config.py             every parameter with unit, source, range, DR flag; geometric_scale, replicate
+  site.py               elevation -> pressure, air density, psychrometrics, CO2 conversion
+  weather.py            ERA5 hourly weather (temperature, RH, radiation, wind, cloud)
+  climate.py            air exchange, evaporative pad, sky, Penman-Monteith transpiration
+  reservoir.py          charge-balance pH (phosphate + carbonate), dosing pulses
+  crop.py               Van Henten growth, root-zone response, Fe chlorosis, health
+  quality.py            Ca-transport tipburn, thermal-time bolting, necrosis, grade
+  dynamics.py           state, coupled derivatives (exact flux accumulators), RK4
+  sensors.py, vision.py observation layout, noisy sensors, camera with CV error
+  objectives.py         4 objectives per plant (no currency), SCALE, reward
+  env.py                HydroponicsEnv: splits, DR, hooks, snapshot, versioning
+  docs.py               generates docs/SIMULATOR.md
+controllers.py          rules (lamp-compensated, outdoor-aware), privileged rules, PID (SIMC + CMA-ES)
+experiments/            the study: tasks, batches, registry, learners, graph policies, graph sources, stress, RARL, statistics
+frozen/                 frozen inputs (SCALE, w*, tuned baselines, hyper-parameters, mechanism graph)
+outsourcing/            Kaggle notebook and scripts to run parts elsewhere and merge them back
+docs/                   SIMULATOR.md, SENSITIVITY.md, RIG_LOGGING.md
+archive/                exploratory runs and drafts, by date (pilot evidence only)
+tests/                  simulator acceptance tests (G0) and experiment-layer tests
 ```
-
-## The rig, as modelled
-
-- **Sensors:**
-  - Air: CO2, humidity, temperature, LDR light.
-  - Reservoir: pH, EC, water temperature, volume.
-  - Camera: canopy pixel area, greenness index, health index, tipburn index (browned leaf-margin fraction). It updates hourly, and only when there is enough light.
-  - Quality cues the controller logs from its own sensors: the 24 h daily light integral (from the LDR) and the heat dose behind bolting (degree-hours above 24 °C, from the air-temperature sensor).
-- **Actuators** (on/off, `MultiBinary(9)`):
-  - pH up and pH down: one dose pulse per step.
-  - EC up: fires all 3 nutrient pumps, one pulse each.
-  - Inlet fan and exhaust fan.
-  - Grow light and heater.
-  - Water top-up.
-  - Evaporative cooler: a wet pad with its own blower (900 m³/h, 150 W). It cools outside air toward its wet-bulb temperature, so it works well in dry heat and little in humid air. It adds humidity and uses mains water.
-- **Step and episode:** each step is 15 minutes. An episode is one 35-day crop cycle, from transplant to harvest, starting on a random date in the weather record.
-
-## Objectives (per crop cycle, per plant, no currency)
-
-| Objective | Unit | Sense |
-|---|---|---|
-| Marketable yield | g per plant (fresh weight × market grade) | maximise |
-| Quality Q | 0–1: camera health and greenness, minus tipburn and bolting | maximise (**highest priority**) |
-| Energy | kWh per plant | minimise |
-| Resources | resource units per plant (nutrient, pH chemicals, water) | minimise |
-
-**Crop loss is a hard constraint:** a lost crop is worth 0, and any policy that loses a crop is infeasible. Training enforces it too, with a fixed reward penalty on the step the crop dies (`objectives.CROP_LOSS_PENALTY`). Without it, a cost-heavy weighting learns to let the crop die to save energy and resources.
-
-**No money anywhere.** Electricity is counted as energy. The consumables are combined into *resource units*: one unit is what 1 ml of nutrient concentrate costs. pH chemicals and water are converted with global-average *relative* unit costs (`config.ResourceConfig`; water is 0.1 unit per litre). Only these ratios enter, so no currency or national price level appears.
-
-**Portable scale.** The reward is `w · objectives / SCALE`, where `SCALE` is the default rule controller's own per-cycle result on the same rig and weather. Every objective is therefore measured relative to that baseline (1.0 = one rules cycle), and a weight vector means the same trade-off anywhere. To move the model to another site or greenhouse:
-1. Load that site's weather and rig parameters.
-2. Run `python -m experiments calibrate`.
-3. Paste the printed `SCALE`.
-
-Every step, the env reports `info["objectives"]` (per-step increments that sum to the cycle totals). Quality thresholds are in `config.QualityConfig`.
 
 ## Quick start
 
 ```bash
 pip install -r requirements.txt
-python scripts/fetch_weather.py      # REQUIRED before real runs (otherwise synthetic weather)
-python -m pytest tests -q
-python -m experiments smoke          # whole pipeline with a tiny budget (~1 min)
-python -m experiments list           # arms and estimated hours
+python scripts/fetch_weather.py                  # ERA5 weather for Dhulikhel (cached CSV)
+python -m pytest tests                           # acceptance tests
+python -m experiments smoke                      # every task verb with a tiny budget
+python -m experiments status                     # progress of every batch
 ```
 
-## Calibration notes
+```python
+from hydroponics_env import HydroponicsEnv
+env = HydroponicsEnv(split="train", seed=0)
+obs, info = env.reset()
+obs, reward, terminated, truncated, info = env.step(env.action_space.sample())
+```
 
-These come from the default rule controller (cooler on above 29 °C when RH < 80 %) on 24 scenarios in the held-out year of the real Dhulikhel weather.
-- **Rules:** 285 g marketable per plant, Q 0.84, 11.0 kWh and 52 resource units per plant per cycle. Every scenario survives.
-- **Do-nothing:** infeasible (16 g, Q 0.15).
-- **Season:** quality is 0.92–0.99 from October to February. In the hot months it is 0.69–0.86 under the rules, limited mainly by heat bolting. The cooler is the lever: before it was added, summer quality was 0.62–0.75 and the yearly average was 0.77.
-- **Lamp trade-off:** running the lamp all night raises fresh weight but causes tipburn, so it lowers quality.
-- **Still estimates, to check on the real rig:** the bolting model (24 °C base, 4000 degree-hours scale), the tipburn thresholds, and the relative unit costs. All are in `config.py`.
+## The rig, as modelled
+
+| Aspect | Details |
+|---|---|
+| Rig | 6 m² polyethylene house at 1,550 m: 24 lettuce heads on 1.2 m², 60 L recirculating tank |
+| Actuators | 9 on/off actuators, unchanged from the rig: pH up, pH down, nutrients (3 pumps), inlet fan, exhaust fan, LED lamp, heater, water top-up, evaporative pad cooler. 15-min control steps; 35-day episodes |
+| Sensors | Air CO₂, RH and temperature; LDR; tank pH, EC, water temperature and level; outdoor T/RH; camera (canopy cover, greenness, health, tipburn) with CV noise and bias |
+| Quality cues | Two cues the rig computes from its own readings: 24 h light integral and heat dose |
+| Objectives (per plant) | Marketable yield (g), quality (0–1, top priority), electricity (kWh), consumables (resource units; no currency). Crop loss is a hard constraint |

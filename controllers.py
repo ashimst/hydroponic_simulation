@@ -1,9 +1,16 @@
 """Non-learning on/off controllers for HydroponicsEnv.
 
 ``RuleBased`` sees only the observation, as the rig's firmware would; its
-setpoints are parameters so a grid of them gives a *tuned* rules baseline.
+setpoints are parameters so a search over them gives a *tuned* rules baseline.
 ``Privileged`` applies the same rules to the noise-free true state.
 ``DoNothing`` keeps every actuator off.
+
+Every classical controller is told two facts about its rig (controller
+parameters, as a technician would configure them): the reservoir capacity and
+the lamp's PAR contribution at the light sensor. With the latter it subtracts
+its own lamp from the LDR reading (lamp compensation), so it never mistakes
+its lamp for daylight. The outdoor T/RH sensor lets it vent or pad-cool only
+when outdoor air can actually help.
 """
 from __future__ import annotations
 
@@ -11,7 +18,10 @@ from dataclasses import asdict, dataclass
 
 import numpy as np
 
-from hydroponics_env.sensors import N_ACT, decode_observation
+from hydroponics_env import climate
+from hydroponics_env.sensors import N_ACT, decode_observation, lamp_compensated_par
+
+NOMINAL_LAMP_PAR = 91.2          # W/m2 at the LDR from the nominal rig lamp (EnvConfig default)
 
 
 @dataclass(frozen=True)
@@ -23,7 +33,7 @@ class RuleSetpoints:
     dehumidify_on_rh: float = 85.0        # both fans on above, off 10 %RH lower
     light_start_h: float = 5.0            # lamp allowed in [start, end) when it's dark
     light_end_h: float = 21.0
-    supplement_below_par: float = 60.0    # W/m2 PAR (LDR) below which the lamp tops up
+    supplement_below_par: float = 60.0    # W/m2 sunlight PAR (lamp-compensated LDR) below which the lamp tops up
     ec_low: float = 1.3                   # dose nutrients below
     ph_low: float = 5.6                   # dose pH up below
     ph_high: float = 6.2                  # dose pH down above
@@ -54,9 +64,20 @@ class Controller:
         raise NotImplementedError
 
 
+def outdoor_cooler(s: dict, margin: float = 1.0) -> bool:
+    return s["outdoor_temperature"] < s["temperature"] - margin
+
+
+def outdoor_drier(s: dict) -> bool:
+    return (climate.vapour_density(s["outdoor_temperature"], s["outdoor_humidity"])
+            < climate.vapour_density(s["temperature"], s["humidity"]))
+
+
 class RuleBased(Controller):
-    def __init__(self, capacity_L: float = 60.0, setpoints: RuleSetpoints | None = None):
+    def __init__(self, capacity_L: float = 60.0, setpoints: RuleSetpoints | None = None,
+                 lamp_par_W_m2: float = NOMINAL_LAMP_PAR):
         self.capacity_L = capacity_L
+        self.lamp_par = lamp_par_W_m2
         self.sp = setpoints or RuleSetpoints()
         self.reset()
 
@@ -70,10 +91,13 @@ class RuleBased(Controller):
     def decide(self, s: dict) -> np.ndarray:
         sp = self.sp
         heater = self.heater(s["temperature"])
-        fans = (self.cooling(s["temperature"])
-                or (self.dehumidify(s["humidity"]) and s["temperature"] > 14.0 and not heater))
-        light = sp.light_start_h <= s["hour"] < sp.light_end_h and s["ldr"] < sp.supplement_below_par
-        cooler = self.evap(s["temperature"]) and s["humidity"] < sp.evap_cool_max_rh
+        cool_vent = self.cooling(s["temperature"]) and outdoor_cooler(s)
+        dehum = self.dehumidify(s["humidity"]) and s["temperature"] > 14.0 and not heater and outdoor_drier(s)
+        fans = cool_vent or dehum
+        sun = lamp_compensated_par(s, self.lamp_par)
+        light = sp.light_start_h <= s["hour"] < sp.light_end_h and sun < sp.supplement_below_par
+        # the pad cools outdoor air: useful only when outdoor air is dry enough
+        cooler = self.evap(s["temperature"]) and s["outdoor_humidity"] < sp.evap_cool_max_rh and not heater
         return np.array([
             s["pH"] < sp.ph_low, s["pH"] > sp.ph_high, s["EC"] < sp.ec_low,
             fans, fans, light, heater,
@@ -90,10 +114,14 @@ class Privileged(RuleBased):
 
     def __init__(self, env, **kw):
         self.env = env
+        kw.setdefault("lamp_par_W_m2", 0.0)        # the true state's ldr is already sunlight + lamp
         super().__init__(**kw)
 
     def act(self, obs, step):
-        return self.decide(dict(self.env.unwrapped.state))
+        e = self.env.unwrapped
+        s = dict(e.state)
+        s["ldr"] = s["ldr"] - e.diag["lamp_par"]           # exact compensation
+        return self.decide(s)
 
 
 class DoNothing(Controller):
@@ -185,8 +213,9 @@ class _SigmaDelta:
 
 
 class PIDController(Controller):
-    def __init__(self, gains: PIDGains | None = None, capacity_L: float = 60.0, dt_h: float = 0.25):
-        self.g, self.capacity_L, self.dt = gains or PIDGains(), capacity_L, dt_h
+    def __init__(self, gains: PIDGains | None = None, capacity_L: float = 60.0, dt_h: float = 0.25,
+                 lamp_par_W_m2: float = NOMINAL_LAMP_PAR):
+        self.g, self.capacity_L, self.dt, self.lamp_par = gains or PIDGains(), capacity_L, dt_h, lamp_par_W_m2
         self.reset()
 
     def reset(self):
@@ -205,10 +234,14 @@ class PIDController(Controller):
         g = self.g
         T, rh = s["temperature"], s["humidity"]
         u = {"heat": self.heat(g.T_heat - T, T)}
-        vent_T = self.vent(T - g.T_vent)
-        vent_rh = min(max(g.rh_kp * (rh - g.rh_max), 0.0), 1.0) if (T > 14.0 and u["heat"] < 0.05) else 0.0
+        vent_T = self.vent(T - g.T_vent) if outdoor_cooler(s) else 0.0
+        if not outdoor_cooler(s):
+            self.vent.i = 0.0
+        vent_rh = (min(max(g.rh_kp * (rh - g.rh_max), 0.0), 1.0)
+                   if (T > 14.0 and u["heat"] < 0.05 and outdoor_drier(s)) else 0.0)
         u["vent"] = max(vent_T, vent_rh)
-        u["evap"] = self.evap(T - g.T_evap) if (rh < g.evap_max_rh and T > 18.0) else 0.0
+        u["evap"] = (self.evap(T - g.T_evap) if (s["outdoor_humidity"] < g.evap_max_rh and T > 18.0
+                                                 and u["heat"] < 0.05) else 0.0)
         u["ec"] = self.ec(g.ec_sp - s["EC"])
         e_ph = s["pH"] - g.ph_sp
         u["ph_down"] = self.ph_down(e_ph - g.ph_band) if e_ph > g.ph_band else 0.0
@@ -218,7 +251,7 @@ class PIDController(Controller):
         if e_ph >= -g.ph_band:
             self.ph_up.i = 0.0
         u["level"] = min(max(g.level_kp * (g.level_sp - s["volume"] / self.capacity_L), 0.0), 1.0)
-        window = g.light_start_h <= s["hour"] < g.light_end_h and s["ldr"] < g.dim_par
+        window = g.light_start_h <= s["hour"] < g.light_end_h and lamp_compensated_par(s, self.lamp_par) < g.dim_par
         dli_u = self.dli(g.dli_sp - s.get("dli_24h", g.dli_sp))
         u["light"] = dli_u if window else 0.0
         self.last = u

@@ -1,0 +1,2511 @@
+{
+ "source": "causal_sim",
+ "method": "The simulator causal graph: the direct effect of each source on each target over a horizon:\n  1. Operating points: one per day (hour staggered across scenarios, so day and night are\n     covered) of training-year episodes with domain-randomised physics, driven by the default\n     rules, rules with random setpoints, and dithered rules (20 % of commands flipped).\n  2. From each point, the recorded actions are replayed open-loop for 24 h (Euler, 60 s steps).\n     For target node j, only j's own states are integrated; every other state follows the nominal\n     trajectory, plus a sustained perturbation of the source (10 % of its operating range; an\n     actuator is toggled for the first control step). The difference in j's observable is the\n     *direct* effect of the source on j (without this, a long horizon gives an almost complete\n     transitive closure).\n  3. Effects are read at 1 control step, 1 h and 24 h and divided by a materiality scale per target\n     (``MATERIALITY``): a control-relevant tolerance.\n  4. An edge is material if its effect at some horizon reaches ``m`` (1) materiality units at\n     >= ``q`` (10 %) of operating points; it is kept if its bootstrap frequency over operating points\n     (B = 200) is >= 0.8. Edge counts over a sweep of m and q are reported.",
+ "material": 1.0,
+ "fraction": 0.1,
+ "stable": 0.8,
+ "n_boot": 200,
+ "n_points": 396,
+ "n_scenarios": 12,
+ "materiality_scales": {
+  "air_temp": [
+   0.5
+  ],
+  "humidity": [
+   5.0
+  ],
+  "co2": [
+   50.0
+  ],
+  "light": [
+   25.0
+  ],
+  "ph": [
+   0.1
+  ],
+  "ec": [
+   0.1
+  ],
+  "water_temp": [
+   0.5
+  ],
+  "reservoir": [
+   1.2
+  ],
+  "plant": [
+   0.05469416565393015,
+   0.02,
+   0.02,
+   0.05,
+   0.05
+  ]
+ },
+ "deltas": {
+  "T_air": 1.7254209661225564,
+  "chi": 0.0011352751607910337,
+  "co2": 9.757422325842924e-06,
+  "pH": 0.16627469449169024,
+  "EC": 0.12072006923234824,
+  "T_w": 0.9143375181298187,
+  "V": 1.8323660542511597,
+  "nsdw": 0.004479292315903035,
+  "sdw": 0.02940610813180157,
+  "T_out": 1.6500000000000001,
+  "RH_out": 4.800000000000001,
+  "solar": 65.75
+ },
+ "n_edges": 34,
+ "edges": [
+  {
+   "src": "humidity",
+   "dst": "air_temp",
+   "type": "physics",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 0.594,
+   "sigma": 0.551,
+   "frac_material": 0.29
+  },
+  {
+   "src": "light",
+   "dst": "air_temp",
+   "type": "physics",
+   "bootstrap_freq": 1.0,
+   "horizon": "1h",
+   "mu_star": 2.0,
+   "sigma": 0.421,
+   "frac_material": 0.98
+  },
+  {
+   "src": "weather",
+   "dst": "air_temp",
+   "type": "exogenous",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 2.986,
+   "sigma": 0.367,
+   "frac_material": 1.0
+  },
+  {
+   "src": "a_inlet_fan",
+   "dst": "air_temp",
+   "type": "actuation",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 1.008,
+   "sigma": 0.891,
+   "frac_material": 0.432
+  },
+  {
+   "src": "a_exhaust_fan",
+   "dst": "air_temp",
+   "type": "actuation",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 1.03,
+   "sigma": 0.906,
+   "frac_material": 0.46
+  },
+  {
+   "src": "a_heater",
+   "dst": "air_temp",
+   "type": "actuation",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 10.375,
+   "sigma": 1.956,
+   "frac_material": 1.0
+  },
+  {
+   "src": "a_cooler",
+   "dst": "air_temp",
+   "type": "actuation",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 5.294,
+   "sigma": 3.825,
+   "frac_material": 0.851
+  },
+  {
+   "src": "air_temp",
+   "dst": "humidity",
+   "type": "physics",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 1.298,
+   "sigma": 0.351,
+   "frac_material": 0.73
+  },
+  {
+   "src": "light",
+   "dst": "humidity",
+   "type": "physics",
+   "bootstrap_freq": 1.0,
+   "horizon": "1h",
+   "mu_star": 0.621,
+   "sigma": 0.764,
+   "frac_material": 0.215
+  },
+  {
+   "src": "weather",
+   "dst": "humidity",
+   "type": "exogenous",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 1.717,
+   "sigma": 0.572,
+   "frac_material": 0.826
+  },
+  {
+   "src": "a_inlet_fan",
+   "dst": "humidity",
+   "type": "actuation",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 1.529,
+   "sigma": 1.858,
+   "frac_material": 0.381
+  },
+  {
+   "src": "a_exhaust_fan",
+   "dst": "humidity",
+   "type": "actuation",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 1.564,
+   "sigma": 1.928,
+   "frac_material": 0.374
+  },
+  {
+   "src": "a_light",
+   "dst": "humidity",
+   "type": "actuation",
+   "bootstrap_freq": 0.995,
+   "horizon": "step",
+   "mu_star": 0.538,
+   "sigma": 0.58,
+   "frac_material": 0.152
+  },
+  {
+   "src": "a_cooler",
+   "dst": "humidity",
+   "type": "actuation",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 1.472,
+   "sigma": 2.031,
+   "frac_material": 0.338
+  },
+  {
+   "src": "a_light",
+   "dst": "light",
+   "type": "actuation",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 3.711,
+   "sigma": 0.229,
+   "frac_material": 1.0
+  },
+  {
+   "src": "plant",
+   "dst": "ph",
+   "type": "crop_feedback",
+   "bootstrap_freq": 1.0,
+   "horizon": "24h",
+   "mu_star": 0.709,
+   "sigma": 0.483,
+   "frac_material": 0.232
+  },
+  {
+   "src": "a_ph_up",
+   "dst": "ph",
+   "type": "actuation",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 1.179,
+   "sigma": 0.73,
+   "frac_material": 0.598
+  },
+  {
+   "src": "a_ph_down",
+   "dst": "ph",
+   "type": "actuation",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 1.508,
+   "sigma": 0.985,
+   "frac_material": 0.646
+  },
+  {
+   "src": "a_ec_up",
+   "dst": "ph",
+   "type": "actuation",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 0.879,
+   "sigma": 0.463,
+   "frac_material": 0.28
+  },
+  {
+   "src": "a_water_up",
+   "dst": "ph",
+   "type": "actuation",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 2.139,
+   "sigma": 1.26,
+   "frac_material": 0.76
+  },
+  {
+   "src": "a_ec_up",
+   "dst": "ec",
+   "type": "actuation",
+   "bootstrap_freq": 0.925,
+   "horizon": "step",
+   "mu_star": 0.876,
+   "sigma": 0.103,
+   "frac_material": 0.126
+  },
+  {
+   "src": "air_temp",
+   "dst": "water_temp",
+   "type": "physics",
+   "bootstrap_freq": 1.0,
+   "horizon": "24h",
+   "mu_star": 2.41,
+   "sigma": 0.332,
+   "frac_material": 1.0
+  },
+  {
+   "src": "plant",
+   "dst": "water_temp",
+   "type": "crop_feedback",
+   "bootstrap_freq": 0.96,
+   "horizon": "24h",
+   "mu_star": 0.281,
+   "sigma": 0.523,
+   "frac_material": 0.126
+  },
+  {
+   "src": "a_water_up",
+   "dst": "water_temp",
+   "type": "actuation",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 1.204,
+   "sigma": 0.463,
+   "frac_material": 0.646
+  },
+  {
+   "src": "light",
+   "dst": "reservoir",
+   "type": "physics",
+   "bootstrap_freq": 1.0,
+   "horizon": "24h",
+   "mu_star": 0.805,
+   "sigma": 0.253,
+   "frac_material": 0.179
+  },
+  {
+   "src": "plant",
+   "dst": "reservoir",
+   "type": "crop_feedback",
+   "bootstrap_freq": 1.0,
+   "horizon": "24h",
+   "mu_star": 0.585,
+   "sigma": 1.017,
+   "frac_material": 0.235
+  },
+  {
+   "src": "a_water_up",
+   "dst": "reservoir",
+   "type": "actuation",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 1.563,
+   "sigma": 0.265,
+   "frac_material": 0.927
+  },
+  {
+   "src": "air_temp",
+   "dst": "plant",
+   "type": "crop_response",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 4.067,
+   "sigma": 2.411,
+   "frac_material": 0.843
+  },
+  {
+   "src": "humidity",
+   "dst": "plant",
+   "type": "crop_response",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 3.519,
+   "sigma": 2.204,
+   "frac_material": 0.795
+  },
+  {
+   "src": "light",
+   "dst": "plant",
+   "type": "crop_response",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 4.263,
+   "sigma": 2.27,
+   "frac_material": 0.98
+  },
+  {
+   "src": "water_temp",
+   "dst": "plant",
+   "type": "crop_response",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 0.682,
+   "sigma": 1.162,
+   "frac_material": 0.199
+  },
+  {
+   "src": "a_light",
+   "dst": "plant",
+   "type": "actuation",
+   "bootstrap_freq": 1.0,
+   "horizon": "step",
+   "mu_star": 1.973,
+   "sigma": 3.294,
+   "frac_material": 0.379
+  },
+  {
+   "src": "time",
+   "dst": "light",
+   "type": "exogenous",
+   "knowledge": true
+  },
+  {
+   "src": "time",
+   "dst": "weather",
+   "type": "exogenous",
+   "knowledge": true
+  }
+ ],
+ "threshold_sweep": {
+  "m0.5_q0.05": 51,
+  "m0.5_q0.1": 51,
+  "m0.5_q0.25": 39,
+  "m1.0_q0.05": 42,
+  "m1.0_q0.1": 35,
+  "m1.0_q0.25": 26,
+  "m2.0_q0.05": 25,
+  "m2.0_q0.1": 22,
+  "m2.0_q0.25": 17
+ },
+ "pair_stats": {
+  "humidity->air_temp": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.179,
+    "1h": 0.21,
+    "24h": 0.205
+   },
+   "median": {
+    "step": 0.102,
+    "1h": 0.125,
+    "24h": 0.155
+   }
+  },
+  "co2->air_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "light->air_temp": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.669,
+    "24h": 0.97
+   },
+   "median": {
+    "step": 0.483,
+    "1h": 1.072,
+    "24h": 2.018
+   }
+  },
+  "ph->air_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "ec->air_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "water_temp->air_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.023,
+    "1h": 0.026,
+    "24h": 0.03
+   }
+  },
+  "reservoir->air_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "plant->air_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.02,
+    "24h": 0.043
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "weather->air_temp": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.949,
+    "1h": 0.955,
+    "24h": 1.0
+   },
+   "median": {
+    "step": 2.17,
+    "1h": 2.493,
+    "24h": 3.06
+   }
+  },
+  "a_ph_up->air_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_ph_down->air_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_ec_up->air_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_inlet_fan->air_temp": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.432,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.849,
+    "1h": 0.029,
+    "24h": 0.0
+   }
+  },
+  "a_exhaust_fan->air_temp": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.46,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.857,
+    "1h": 0.03,
+    "24h": 0.0
+   }
+  },
+  "a_light->air_temp": {
+   "freq": 0.35,
+   "frac": {
+    "step": 0.093,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.829,
+    "1h": 0.043,
+    "24h": 0.0
+   }
+  },
+  "a_heater->air_temp": {
+   "freq": 1.0,
+   "frac": {
+    "step": 1.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 10.18,
+    "1h": 0.34,
+    "24h": 0.0
+   }
+  },
+  "a_water_up->air_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_cooler->air_temp": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.851,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 4.894,
+    "1h": 0.178,
+    "24h": 0.0
+   }
+  },
+  "air_temp->humidity": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.646,
+    "1h": 0.619,
+    "24h": 0.571
+   },
+   "median": {
+    "step": 1.253,
+    "1h": 1.168,
+    "24h": 1.128
+   }
+  },
+  "co2->humidity": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "light->humidity": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.093,
+    "1h": 0.104,
+    "24h": 0.146
+   },
+   "median": {
+    "step": 0.151,
+    "1h": 0.197,
+    "24h": 0.208
+   }
+  },
+  "ph->humidity": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "ec->humidity": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "water_temp->humidity": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "reservoir->humidity": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "plant->humidity": {
+   "freq": 0.695,
+   "frac": {
+    "step": 0.061,
+    "1h": 0.068,
+    "24h": 0.053
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "weather->humidity": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.528,
+    "1h": 0.634,
+    "24h": 0.74
+   },
+   "median": {
+    "step": 1.145,
+    "1h": 1.423,
+    "24h": 1.482
+   }
+  },
+  "a_ph_up->humidity": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_ph_down->humidity": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_ec_up->humidity": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_inlet_fan->humidity": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.381,
+    "1h": 0.081,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.636,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_exhaust_fan->humidity": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.374,
+    "1h": 0.081,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.631,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_light->humidity": {
+   "freq": 0.995,
+   "frac": {
+    "step": 0.152,
+    "1h": 0.013,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.353,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_heater->humidity": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_water_up->humidity": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_cooler->humidity": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.338,
+    "1h": 0.076,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.4,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "air_temp->co2": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.004,
+    "1h": 0.005,
+    "24h": 0.005
+   }
+  },
+  "humidity->co2": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "light->co2": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.038
+   },
+   "median": {
+    "step": 0.008,
+    "1h": 0.017,
+    "24h": 0.017
+   }
+  },
+  "ph->co2": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.001
+   }
+  },
+  "ec->co2": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "water_temp->co2": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "reservoir->co2": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "plant->co2": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.008
+   },
+   "median": {
+    "step": 0.009,
+    "1h": 0.014,
+    "24h": 0.015
+   }
+  },
+  "weather->co2": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_ph_up->co2": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_ph_down->co2": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_ec_up->co2": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_inlet_fan->co2": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.051,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.04,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_exhaust_fan->co2": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.051,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.041,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_light->co2": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.049,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_heater->co2": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_water_up->co2": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_cooler->co2": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.058,
+    "1h": 0.003,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.05,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "air_temp->light": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "humidity->light": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "co2->light": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "ph->light": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "ec->light": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "water_temp->light": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "reservoir->light": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "plant->light": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "weather->light": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_ph_up->light": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_ph_down->light": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_ec_up->light": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_inlet_fan->light": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_exhaust_fan->light": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_light->light": {
+   "freq": 1.0,
+   "frac": {
+    "step": 1.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 3.755,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_heater->light": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_water_up->light": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_cooler->light": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "air_temp->ph": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.005
+   },
+   "median": {
+    "step": 0.002,
+    "1h": 0.007,
+    "24h": 0.163
+   }
+  },
+  "humidity->ph": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "co2->ph": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.008,
+    "1h": 0.009,
+    "24h": 0.009
+   }
+  },
+  "light->ph": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "ec->ph": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "water_temp->ph": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "reservoir->ph": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.02,
+    "1h": 0.02,
+    "24h": 0.02
+   }
+  },
+  "plant->ph": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.232
+   },
+   "median": {
+    "step": 0.007,
+    "1h": 0.03,
+    "24h": 0.637
+   }
+  },
+  "weather->ph": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_ph_up->ph": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.495,
+    "1h": 0.492,
+    "24h": 0.49
+   },
+   "median": {
+    "step": 0.984,
+    "1h": 0.989,
+    "24h": 0.988
+   }
+  },
+  "a_ph_down->ph": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.568,
+    "1h": 0.553,
+    "24h": 0.556
+   },
+   "median": {
+    "step": 1.141,
+    "1h": 1.095,
+    "24h": 1.122
+   }
+  },
+  "a_ec_up->ph": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.225,
+    "1h": 0.22,
+    "24h": 0.222
+   },
+   "median": {
+    "step": 0.673,
+    "1h": 0.668,
+    "24h": 0.67
+   }
+  },
+  "a_inlet_fan->ph": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_exhaust_fan->ph": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_light->ph": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_heater->ph": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_water_up->ph": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.73,
+    "1h": 0.727,
+    "24h": 0.73
+   },
+   "median": {
+    "step": 1.852,
+    "1h": 1.829,
+    "24h": 1.837
+   }
+  },
+  "a_cooler->ph": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "air_temp->ec": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.001,
+    "24h": 0.032
+   }
+  },
+  "humidity->ec": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "co2->ec": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "light->ec": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "ph->ec": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "water_temp->ec": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "reservoir->ec": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.003,
+    "1h": 0.0,
+    "24h": 0.003
+   },
+   "median": {
+    "step": 0.665,
+    "1h": 0.67,
+    "24h": 0.664
+   }
+  },
+  "plant->ec": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.001,
+    "1h": 0.004,
+    "24h": 0.088
+   }
+  },
+  "weather->ec": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_ph_up->ec": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_ph_down->ec": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_ec_up->ec": {
+   "freq": 0.925,
+   "frac": {
+    "step": 0.101,
+    "1h": 0.111,
+    "24h": 0.104
+   },
+   "median": {
+    "step": 0.863,
+    "1h": 0.863,
+    "24h": 0.868
+   }
+  },
+  "a_inlet_fan->ec": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_exhaust_fan->ec": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_light->ec": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_heater->ec": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_water_up->ec": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.06,
+    "1h": 0.06,
+    "24h": 0.06
+   }
+  },
+  "a_cooler->ec": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "air_temp->water_temp": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 1.0
+   },
+   "median": {
+    "step": 0.049,
+    "1h": 0.19,
+    "24h": 2.411
+   }
+  },
+  "humidity->water_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.003,
+    "1h": 0.011,
+    "24h": 0.138
+   }
+  },
+  "co2->water_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.001
+   }
+  },
+  "light->water_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.007,
+    "1h": 0.029,
+    "24h": 0.385
+   }
+  },
+  "ph->water_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "ec->water_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "reservoir->water_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.003,
+    "1h": 0.012,
+    "24h": 0.049
+   }
+  },
+  "plant->water_temp": {
+   "freq": 0.96,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.126
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.001
+   }
+  },
+  "weather->water_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_ph_up->water_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_ph_down->water_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_ec_up->water_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_inlet_fan->water_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.001,
+    "1h": 0.001,
+    "24h": 0.0
+   }
+  },
+  "a_exhaust_fan->water_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.001,
+    "1h": 0.001,
+    "24h": 0.0
+   }
+  },
+  "a_light->water_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.014,
+    "1h": 0.014,
+    "24h": 0.003
+   }
+  },
+  "a_heater->water_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_water_up->water_temp": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.646,
+    "1h": 0.631,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 1.201,
+    "1h": 1.15,
+    "24h": 0.217
+   }
+  },
+  "a_cooler->water_temp": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.002,
+    "1h": 0.002,
+    "24h": 0.0
+   }
+  },
+  "air_temp->reservoir": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.004,
+    "1h": 0.017,
+    "24h": 0.454
+   }
+  },
+  "humidity->reservoir": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.003,
+    "1h": 0.013,
+    "24h": 0.299
+   }
+  },
+  "co2->reservoir": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.002
+   }
+  },
+  "light->reservoir": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.179
+   },
+   "median": {
+    "step": 0.008,
+    "1h": 0.032,
+    "24h": 0.889
+   }
+  },
+  "ph->reservoir": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "ec->reservoir": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "water_temp->reservoir": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "plant->reservoir": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.235
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.002
+   }
+  },
+  "weather->reservoir": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_ph_up->reservoir": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.001,
+    "1h": 0.001,
+    "24h": 0.001
+   }
+  },
+  "a_ph_down->reservoir": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.001,
+    "1h": 0.001,
+    "24h": 0.001
+   }
+  },
+  "a_ec_up->reservoir": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.013,
+    "1h": 0.013,
+    "24h": 0.013
+   }
+  },
+  "a_inlet_fan->reservoir": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.001,
+    "1h": 0.001,
+    "24h": 0.001
+   }
+  },
+  "a_exhaust_fan->reservoir": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.001,
+    "1h": 0.001,
+    "24h": 0.001
+   }
+  },
+  "a_light->reservoir": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.016,
+    "1h": 0.016,
+    "24h": 0.016
+   }
+  },
+  "a_heater->reservoir": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_water_up->reservoir": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.927,
+    "1h": 0.904,
+    "24h": 0.702
+   },
+   "median": {
+    "step": 1.667,
+    "1h": 1.667,
+    "24h": 1.667
+   }
+  },
+  "a_cooler->reservoir": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.002,
+    "1h": 0.002,
+    "24h": 0.002
+   }
+  },
+  "air_temp->plant": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.624,
+    "1h": 0.561,
+    "24h": 0.715
+   },
+   "median": {
+    "step": 1.795,
+    "1h": 1.381,
+    "24h": 2.406
+   }
+  },
+  "humidity->plant": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.593,
+    "1h": 0.631,
+    "24h": 0.699
+   },
+   "median": {
+    "step": 2.127,
+    "1h": 2.371,
+    "24h": 2.783
+   }
+  },
+  "co2->plant": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.001,
+    "1h": 0.006,
+    "24h": 0.148
+   }
+  },
+  "light->plant": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.197,
+    "1h": 0.199,
+    "24h": 0.977
+   },
+   "median": {
+    "step": 0.052,
+    "1h": 0.217,
+    "24h": 3.803
+   }
+  },
+  "ph->plant": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.063
+   },
+   "median": {
+    "step": 0.002,
+    "1h": 0.014,
+    "24h": 0.279
+   }
+  },
+  "ec->plant": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.008
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "water_temp->plant": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.144,
+    "1h": 0.126,
+    "24h": 0.162
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.067
+   }
+  },
+  "reservoir->plant": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.001,
+    "24h": 0.015
+   }
+  },
+  "weather->plant": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_ph_up->plant": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_ph_down->plant": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_ec_up->plant": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_inlet_fan->plant": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.043,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_exhaust_fan->plant": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.051,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_light->plant": {
+   "freq": 1.0,
+   "frac": {
+    "step": 0.379,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.225,
+    "1h": 0.106,
+    "24h": 0.104
+   }
+  },
+  "a_heater->plant": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_water_up->plant": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  },
+  "a_cooler->plant": {
+   "freq": 0.0,
+   "frac": {
+    "step": 0.04,
+    "1h": 0.0,
+    "24h": 0.0
+   },
+   "median": {
+    "step": 0.0,
+    "1h": 0.0,
+    "24h": 0.0
+   }
+  }
+ }
+}

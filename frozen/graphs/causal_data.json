@@ -1,0 +1,437 @@
+{
+ "source": "causal_data",
+ "method": "The data-derived causal graph, i.e. what a real rig could learn from its own logs: PCMCI+ (Runge 2020; ParCorr,\ntau_max = 24 h, alpha = 0.01) on hourly-averaged noisy sensor readings and executed actuator\nduty, from the default rules with dither (each actuator command flipped on 5 % of steps, under\nthe shield). No links into weather or time; contemporaneous actuator-sensor links are oriented\nactuator -> sensor; links into actuators (the control law) are allowed while searching and\ndropped from the graph. A node edge exists if any feature of the source links to any feature of\nthe target (lagged, or an oriented contemporaneous link).",
+ "cycles": 2,
+ "dither": 0.05,
+ "seed": 1000,
+ "tau_max_h": 24,
+ "alpha": 0.01,
+ "n_edges": 35,
+ "edges": [
+  {
+   "src": "a_cooler",
+   "dst": "air_temp",
+   "type": "actuation"
+  },
+  {
+   "src": "a_ec_up",
+   "dst": "ec",
+   "type": "actuation"
+  },
+  {
+   "src": "a_ec_up",
+   "dst": "plant",
+   "type": "actuation"
+  },
+  {
+   "src": "a_exhaust_fan",
+   "dst": "air_temp",
+   "type": "actuation"
+  },
+  {
+   "src": "a_exhaust_fan",
+   "dst": "co2",
+   "type": "actuation"
+  },
+  {
+   "src": "a_exhaust_fan",
+   "dst": "humidity",
+   "type": "actuation"
+  },
+  {
+   "src": "a_heater",
+   "dst": "air_temp",
+   "type": "actuation"
+  },
+  {
+   "src": "a_heater",
+   "dst": "humidity",
+   "type": "actuation"
+  },
+  {
+   "src": "a_heater",
+   "dst": "light",
+   "type": "actuation"
+  },
+  {
+   "src": "a_inlet_fan",
+   "dst": "air_temp",
+   "type": "actuation"
+  },
+  {
+   "src": "a_inlet_fan",
+   "dst": "co2",
+   "type": "actuation"
+  },
+  {
+   "src": "a_inlet_fan",
+   "dst": "humidity",
+   "type": "actuation"
+  },
+  {
+   "src": "a_inlet_fan",
+   "dst": "light",
+   "type": "actuation"
+  },
+  {
+   "src": "a_light",
+   "dst": "air_temp",
+   "type": "actuation"
+  },
+  {
+   "src": "a_light",
+   "dst": "co2",
+   "type": "actuation"
+  },
+  {
+   "src": "a_light",
+   "dst": "humidity",
+   "type": "actuation"
+  },
+  {
+   "src": "a_light",
+   "dst": "light",
+   "type": "actuation"
+  },
+  {
+   "src": "a_ph_down",
+   "dst": "co2",
+   "type": "actuation"
+  },
+  {
+   "src": "a_ph_down",
+   "dst": "ec",
+   "type": "actuation"
+  },
+  {
+   "src": "a_ph_down",
+   "dst": "ph",
+   "type": "actuation"
+  },
+  {
+   "src": "a_ph_down",
+   "dst": "plant",
+   "type": "actuation"
+  },
+  {
+   "src": "a_ph_down",
+   "dst": "reservoir",
+   "type": "actuation"
+  },
+  {
+   "src": "a_ph_up",
+   "dst": "ph",
+   "type": "actuation"
+  },
+  {
+   "src": "a_water_up",
+   "dst": "ec",
+   "type": "actuation"
+  },
+  {
+   "src": "a_water_up",
+   "dst": "ph",
+   "type": "actuation"
+  },
+  {
+   "src": "a_water_up",
+   "dst": "reservoir",
+   "type": "actuation"
+  },
+  {
+   "src": "a_water_up",
+   "dst": "water_temp",
+   "type": "actuation"
+  },
+  {
+   "src": "air_temp",
+   "dst": "water_temp",
+   "type": "physics"
+  },
+  {
+   "src": "humidity",
+   "dst": "plant",
+   "type": "crop_response"
+  },
+  {
+   "src": "light",
+   "dst": "air_temp",
+   "type": "physics"
+  },
+  {
+   "src": "reservoir",
+   "dst": "water_temp",
+   "type": "physics"
+  },
+  {
+   "src": "weather",
+   "dst": "air_temp",
+   "type": "exogenous"
+  },
+  {
+   "src": "weather",
+   "dst": "humidity",
+   "type": "exogenous"
+  },
+  {
+   "src": "time",
+   "dst": "light",
+   "type": "exogenous",
+   "knowledge": true
+  },
+  {
+   "src": "time",
+   "dst": "weather",
+   "type": "exogenous",
+   "knowledge": true
+  }
+ ],
+ "n_feature_links": 49,
+ "feature_links": [
+  [
+   "temperature",
+   "water_temp",
+   1
+  ],
+  [
+   "temperature",
+   "heater",
+   1
+  ],
+  [
+   "temperature",
+   "cooler",
+   1
+  ],
+  [
+   "humidity",
+   "health_index",
+   6
+  ],
+  [
+   "ldr",
+   "temperature",
+   1
+  ],
+  [
+   "pH",
+   "ph_up",
+   1
+  ],
+  [
+   "volume",
+   "water_temp",
+   0
+  ],
+  [
+   "outdoor_temperature",
+   "temperature",
+   0
+  ],
+  [
+   "outdoor_humidity",
+   "humidity",
+   0
+  ],
+  [
+   "ph_up",
+   "pH",
+   0
+  ],
+  [
+   "ph_up",
+   "pH",
+   1
+  ],
+  [
+   "ph_up",
+   "ph_down",
+   1
+  ],
+  [
+   "ph_up",
+   "ec_up",
+   18
+  ],
+  [
+   "ph_down",
+   "co2",
+   10
+  ],
+  [
+   "ph_down",
+   "pH",
+   0
+  ],
+  [
+   "ph_down",
+   "EC",
+   0
+  ],
+  [
+   "ph_down",
+   "volume",
+   0
+  ],
+  [
+   "ph_down",
+   "greenness",
+   7
+  ],
+  [
+   "ec_up",
+   "EC",
+   0
+  ],
+  [
+   "ec_up",
+   "EC",
+   1
+  ],
+  [
+   "ec_up",
+   "pixel_area",
+   8
+  ],
+  [
+   "inlet_fan",
+   "temperature",
+   0
+  ],
+  [
+   "inlet_fan",
+   "humidity",
+   0
+  ],
+  [
+   "inlet_fan",
+   "co2",
+   0
+  ],
+  [
+   "inlet_fan",
+   "ldr",
+   0
+  ],
+  [
+   "inlet_fan",
+   "exhaust_fan",
+   0
+  ],
+  [
+   "inlet_fan",
+   "cooler",
+   2
+  ],
+  [
+   "exhaust_fan",
+   "temperature",
+   0
+  ],
+  [
+   "exhaust_fan",
+   "humidity",
+   0
+  ],
+  [
+   "exhaust_fan",
+   "co2",
+   0
+  ],
+  [
+   "exhaust_fan",
+   "inlet_fan",
+   23
+  ],
+  [
+   "exhaust_fan",
+   "cooler",
+   0
+  ],
+  [
+   "light",
+   "temperature",
+   1
+  ],
+  [
+   "light",
+   "humidity",
+   0
+  ],
+  [
+   "light",
+   "co2",
+   0
+  ],
+  [
+   "light",
+   "ldr",
+   0
+  ],
+  [
+   "heater",
+   "temperature",
+   0
+  ],
+  [
+   "heater",
+   "humidity",
+   0
+  ],
+  [
+   "heater",
+   "ldr",
+   0
+  ],
+  [
+   "water_up",
+   "pH",
+   0
+  ],
+  [
+   "water_up",
+   "EC",
+   0
+  ],
+  [
+   "water_up",
+   "EC",
+   1
+  ],
+  [
+   "water_up",
+   "water_temp",
+   0
+  ],
+  [
+   "water_up",
+   "volume",
+   0
+  ],
+  [
+   "water_up",
+   "volume",
+   1
+  ],
+  [
+   "water_up",
+   "ph_down",
+   0
+  ],
+  [
+   "water_up",
+   "ph_down",
+   1
+  ],
+  [
+   "water_up",
+   "ec_up",
+   8
+  ],
+  [
+   "cooler",
+   "temperature",
+   0
+  ]
+ ]
+}
